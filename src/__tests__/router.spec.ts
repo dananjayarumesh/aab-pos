@@ -44,6 +44,16 @@ describe('router guards', () => {
     expect(router.currentRoute.value.query.redirect).toBe('/items')
   })
 
+  it('sends signed-out users from the root to login, and shows the dashboard when signed in', async () => {
+    await router.push('/')
+    expect(router.currentRoute.value.name).toBe('login')
+
+    signIn('owner')
+    await router.push('/')
+    expect(router.currentRoute.value.name).toBe('dashboard')
+    expect(router.currentRoute.value.matched.map((r) => r.name)).toContain('dashboard')
+  })
+
   it('keeps signed-in users away from the login page', async () => {
     signIn('owner')
     await router.push('/login')

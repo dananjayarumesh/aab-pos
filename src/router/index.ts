@@ -27,50 +27,9 @@ declare module 'vue-router' {
 }
 
 export const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    component: () => import('@/layouts/AuthLayout.vue'),
-    meta: { guestOnly: true },
-    children: [
-      {
-        path: 'login',
-        name: 'login',
-        component: () => import('@/views/auth/LoginView.vue'),
-        meta: { title: 'Sign in' },
-      },
-      {
-        path: 'signup',
-        name: 'signup',
-        component: () => import('@/views/auth/SignupView.vue'),
-        meta: { title: 'Create account' },
-      },
-      {
-        path: 'forgot-password',
-        name: 'forgot-password',
-        component: () => import('@/views/auth/ForgotPasswordView.vue'),
-        meta: { title: 'Forgot password' },
-      },
-    ],
-  },
-  {
-    // Reached from email links, whether or not someone is signed in.
-    path: '/',
-    component: () => import('@/layouts/AuthLayout.vue'),
-    children: [
-      {
-        path: 'verify-email',
-        name: 'verify-email',
-        component: () => import('@/views/auth/VerifyEmailView.vue'),
-        meta: { title: 'Verify email' },
-      },
-      {
-        path: 'reset-password',
-        name: 'reset-password',
-        component: () => import('@/views/auth/ResetPasswordView.vue'),
-        meta: { title: 'Reset password' },
-      },
-    ],
-  },
+  // The app layout comes first: its empty child (the dashboard) must win the match for "/".
+  // The sign-in groups below also have path "/" and would otherwise match it on their own,
+  // rendering just the layout (the logo).
   {
     path: '/',
     component: () => import('@/layouts/AppLayout.vue'),
@@ -210,6 +169,50 @@ export const routes: RouteRecordRaw[] = [
         name: 'forbidden',
         component: () => import('@/views/ForbiddenView.vue'),
         meta: { title: 'Not allowed' },
+      },
+    ],
+  },
+  {
+    path: '/',
+    component: () => import('@/layouts/AuthLayout.vue'),
+    meta: { guestOnly: true },
+    children: [
+      {
+        path: 'login',
+        name: 'login',
+        component: () => import('@/views/auth/LoginView.vue'),
+        meta: { title: 'Sign in' },
+      },
+      {
+        path: 'signup',
+        name: 'signup',
+        component: () => import('@/views/auth/SignupView.vue'),
+        meta: { title: 'Create account' },
+      },
+      {
+        path: 'forgot-password',
+        name: 'forgot-password',
+        component: () => import('@/views/auth/ForgotPasswordView.vue'),
+        meta: { title: 'Forgot password' },
+      },
+    ],
+  },
+  {
+    // Reached from email links, whether or not someone is signed in.
+    path: '/',
+    component: () => import('@/layouts/AuthLayout.vue'),
+    children: [
+      {
+        path: 'verify-email',
+        name: 'verify-email',
+        component: () => import('@/views/auth/VerifyEmailView.vue'),
+        meta: { title: 'Verify email' },
+      },
+      {
+        path: 'reset-password',
+        name: 'reset-password',
+        component: () => import('@/views/auth/ResetPasswordView.vue'),
+        meta: { title: 'Reset password' },
       },
     ],
   },
