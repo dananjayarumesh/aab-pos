@@ -217,3 +217,111 @@ export interface AdminTenant {
   usage: { stores: number; devices: number; last_sale_at: string | null }
   created_at: string
 }
+
+export interface Device {
+  id: string
+  store_id: string
+  name: string
+  is_revoked: boolean
+  last_seen_at: string | null
+  revoked_at: string | null
+  created_at: string
+}
+
+export interface PairingCode {
+  code: string
+  store_id: string
+  expires_at: string
+}
+
+export interface VariantSummary {
+  id: string
+  name: string
+  sku: string
+  item_id: string
+  item_name: string | null
+  unit_type: UnitType | null
+}
+
+export interface StockLevel {
+  id: string
+  store_id: string
+  variant_id: string
+  quantity: string
+  low_stock_threshold: string | null
+  is_low: boolean
+  variant?: VariantSummary
+  updated_at: string
+}
+
+export type StockReason =
+  'initial' | 'receive' | 'adjustment' | 'sale' | 'return' | 'damage' | 'correction'
+
+export interface StockMovement {
+  id: string
+  store_id: string
+  variant_id: string
+  quantity_delta: string
+  quantity_after: string
+  reason: StockReason
+  ref_type: string | null
+  ref_id: string | null
+  note: string | null
+  user_id: string | null
+  unit_cost_cents: number | null
+  variant?: VariantSummary
+  created_at: string
+}
+
+export type PrinterRole = 'receipt' | 'label'
+
+export interface Printer {
+  id: string
+  store_id: string
+  device_id: string | null
+  name: string
+  role: PrinterRole
+  connection: 'usb' | 'network'
+  language: 'escpos' | 'tspl' | 'zpl'
+  address: string | null
+  paper_width_mm: number | null
+  opens_drawer: boolean
+}
+
+export type LabelElementType =
+  'text' | 'item_name' | 'variant_name' | 'sku' | 'price' | 'barcode' | 'store_name'
+
+export interface LabelElement {
+  type: LabelElementType
+  x_mm: number
+  y_mm: number
+  width_mm?: number | null
+  height_mm?: number | null
+  font_size?: number | null
+  bold?: boolean
+  align?: 'L' | 'C' | 'R'
+  text?: string | null
+  show_text?: boolean
+}
+
+export interface LabelTemplate {
+  id: string
+  name: string
+  /** Decimal strings from the API, e.g. "50.00". */
+  width_mm: string | number
+  height_mm: string | number
+  elements: LabelElement[]
+  is_default: boolean
+}
+
+export type ReportName =
+  | 'sales-summary'
+  | 'sales-by-item'
+  | 'sales-by-category'
+  | 'sales-by-user'
+  | 'payments'
+  | 'taxes'
+  | 'returns'
+  | 'shifts'
+  | 'stock-valuation'
+  | 'low-stock'

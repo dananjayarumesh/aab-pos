@@ -203,7 +203,6 @@ const columns = computed<DataTableColumns<Discount>>(() => [
           v-model:value="form.percent"
           :min="0.01"
           :max="100"
-          :precision="2"
           :show-button="false"
           style="width: 100%"
         >

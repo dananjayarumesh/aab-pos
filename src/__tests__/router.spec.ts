@@ -59,6 +59,33 @@ describe('router guards', () => {
     expect(router.currentRoute.value.name).toBe('items')
   })
 
+  it('keeps owner-only business pages from managers', async () => {
+    signIn('manager')
+    for (const path of ['/staff', '/devices', '/settings']) {
+      await router.push(path)
+      expect([path, router.currentRoute.value.name]).toEqual([path, 'forbidden'])
+    }
+    for (const [path, name] of [
+      ['/stores', 'stores'],
+      ['/stock/receive', 'stock-receive'],
+      ['/reports/taxes', 'reports'],
+      ['/labels/print', 'print-labels'],
+    ]) {
+      await router.push(path!)
+      expect([path, router.currentRoute.value.name]).toEqual([path, name])
+    }
+  })
+
+  it('lets cashiers see stock but not change it or see reports', async () => {
+    signIn('cashier')
+    await router.push('/stock')
+    expect(router.currentRoute.value.name).toBe('stock')
+    await router.push('/stock/adjust')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+    await router.push('/reports')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+  })
+
   it('blocks creating items while the account is read-only', async () => {
     signIn('owner', 'expired')
     await router.push('/items/new')

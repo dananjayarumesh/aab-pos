@@ -12,7 +12,19 @@ export type Capability =
   | 'customers.manage'
   | 'customers.delete'
   | 'reports.view'
+  | 'settings.view'
   | 'tenant.manage'
+  | 'staff.view'
+  | 'staff.manage'
+  | 'stores.view'
+  | 'stores.manage'
+  | 'devices.view'
+  | 'devices.manage'
+  | 'stock.view'
+  | 'stock.manage'
+  | 'printers.view'
+  | 'printers.manage'
+  | 'labels.manage'
 
 const MATRIX: Record<Capability, Role[]> = {
   'catalog.view': ['owner', 'manager', 'cashier'],
@@ -22,11 +34,33 @@ const MATRIX: Record<Capability, Role[]> = {
   'customers.manage': ['owner', 'manager', 'cashier'],
   'customers.delete': ['owner', 'manager'],
   'reports.view': ['owner', 'manager'],
+  'settings.view': ['owner'],
   'tenant.manage': ['owner'],
+  'staff.view': ['owner'],
+  'staff.manage': ['owner'],
+  'stores.view': ['owner', 'manager', 'cashier'],
+  'stores.manage': ['owner'],
+  'devices.view': ['owner'],
+  'devices.manage': ['owner'],
+  'stock.view': ['owner', 'manager', 'cashier'],
+  'stock.manage': ['owner', 'manager'],
+  'printers.view': ['owner', 'manager', 'cashier'],
+  'printers.manage': ['owner'],
+  'labels.manage': ['owner', 'manager'],
 }
 
 /** Capabilities that only read data, so they still work when the tenant is read-only. */
-const READ_ONLY_SAFE: Capability[] = ['catalog.view', 'customers.view', 'reports.view']
+const READ_ONLY_SAFE: Capability[] = [
+  'catalog.view',
+  'customers.view',
+  'reports.view',
+  'settings.view',
+  'staff.view',
+  'stores.view',
+  'devices.view',
+  'stock.view',
+  'printers.view',
+]
 
 export function can(
   role: Role | null | undefined,

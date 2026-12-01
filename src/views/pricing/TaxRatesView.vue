@@ -182,7 +182,6 @@ const columns = computed<DataTableColumns<TaxRate>>(() => [
           v-model:value="form.percent"
           :min="0"
           :max="100"
-          :precision="2"
           :show-button="false"
           style="width: 100%"
         >

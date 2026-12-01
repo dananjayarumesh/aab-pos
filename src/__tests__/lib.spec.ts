@@ -55,10 +55,42 @@ describe('permissions', () => {
     expect(can(null, 'catalog.view')).toBe(false)
   })
 
+  it('covers the business modules', () => {
+    for (const capability of [
+      'staff.manage',
+      'stores.manage',
+      'devices.manage',
+      'printers.manage',
+      'tenant.manage',
+    ] as const) {
+      expect(can('owner', capability)).toBe(true)
+      expect(can('manager', capability)).toBe(false)
+    }
+    expect(can('manager', 'stock.manage')).toBe(true)
+    expect(can('cashier', 'stock.manage')).toBe(false)
+    expect(can('cashier', 'stock.view')).toBe(true)
+    expect(can('manager', 'labels.manage')).toBe(true)
+    expect(can('cashier', 'labels.manage')).toBe(false)
+    expect(can('manager', 'devices.view')).toBe(false)
+  })
+
   it('allows only viewing when the tenant is read-only', () => {
     expect(can('owner', 'catalog.manage', 'expired')).toBe(false)
     expect(can('owner', 'catalog.view', 'expired')).toBe(true)
     expect(can('owner', 'reports.view', 'expired')).toBe(true)
     expect(can('owner', 'catalog.manage', 'trial')).toBe(true)
+    expect(can('owner', 'stock.manage', 'expired')).toBe(false)
+    expect(can('owner', 'stock.view', 'expired')).toBe(true)
+    expect(can('owner', 'staff.view', 'expired')).toBe(true)
+    expect(can('owner', 'settings.view', 'expired')).toBe(true)
+  })
+})
+
+describe('roundQuantity', () => {
+  it('keeps 3 decimals for weighed items and whole units otherwise', async () => {
+    const { roundQuantity } = await import('@/lib/money')
+    expect(roundQuantity(1.23456, 'weight')).toBe(1.235)
+    expect(roundQuantity(2.4, 'each')).toBe(2)
+    expect(roundQuantity(2.6)).toBe(3)
   })
 })

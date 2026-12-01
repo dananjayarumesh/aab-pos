@@ -6,20 +6,31 @@ import type {
   BarcodeType,
   Category,
   Customer,
+  Device,
   Discount,
   ImportResult,
   Item,
+  LabelTemplate,
   LoginResponse,
   LowStockRow,
   Me,
   Paginated,
+  PairingCode,
+  Printer,
   Report,
+  ReportName,
   Resource,
+  Role,
   SalesSummaryRow,
+  StockLevel,
+  StockMovement,
+  Store,
   TaxRate,
   Tenant,
   TenantStatus,
+  User,
   Variant,
+  WeightBarcodeLayout,
 } from './types'
 
 const data = <T>(promise: Promise<Resource<T>>): Promise<T> => promise.then((r) => r.data)
@@ -198,4 +209,131 @@ export const adminTenantsApi = {
   list: (query: Query) => adminApi.get<Paginated<AdminTenant>>('/admin/tenants', { query }),
   update: (id: string, body: AdminTenantUpdate) =>
     data(adminApi.patch<Resource<AdminTenant>>(`/admin/tenants/${id}`, body)),
+}
+
+// ---- Account: tenant settings, staff, stores, devices ----
+export interface TenantSettingsInput {
+  name?: string
+  settings?: Partial<{
+    default_allow_negative_stock: boolean
+    receipt_footer: string | null
+    prices_include_tax: boolean
+    weight_barcode: Partial<WeightBarcodeLayout>
+  }>
+}
+
+export const tenantApi = {
+  get: () => data(api.get<Resource<Tenant>>('/tenant')),
+  update: (body: TenantSettingsInput) => data(api.patch<Resource<Tenant>>('/tenant', body)),
+}
+
+export interface UserInput {
+  name: string
+  email?: string | null
+  password?: string | null
+  pin?: string | null
+  role: Role
+  is_active?: boolean
+  store_ids?: string[]
+}
+
+export const usersApi = {
+  list: (query: Query) => api.get<Paginated<User>>('/users', { query }),
+  create: (body: UserInput) => data(api.post<Resource<User>>('/users', body)),
+  update: (id: string, body: Partial<UserInput>) =>
+    data(api.patch<Resource<User>>(`/users/${id}`, body)),
+  remove: (id: string) => api.delete(`/users/${id}`),
+}
+
+export type StoreInput = Omit<Store, 'id'>
+
+export const storesApi = {
+  list: (query: Query = {}) => api.get<Paginated<Store>>('/stores', { query }),
+  create: (body: Partial<StoreInput> & { name: string }) =>
+    data(api.post<Resource<Store>>('/stores', body)),
+  update: (id: string, body: Partial<StoreInput>) =>
+    data(api.patch<Resource<Store>>(`/stores/${id}`, body)),
+  remove: (id: string) => api.delete(`/stores/${id}`),
+}
+
+export const devicesApi = {
+  list: (query: Query) => api.get<Paginated<Device>>('/devices', { query }),
+  createPairingCode: (storeId: string) =>
+    data(api.post<Resource<PairingCode>>('/devices/pairing-codes', { store_id: storeId })),
+  revoke: (id: string) => api.delete(`/devices/${id}`),
+}
+
+// ---- Stock ----
+export interface StockLineInput {
+  variant_id: string
+  quantity?: string | number
+  quantity_delta?: string | number
+  unit_cost_cents?: number | null
+}
+
+export const stockApi = {
+  levels: (query: Query) => api.get<Paginated<StockLevel>>('/stock', { query }),
+  movements: (query: Query) => api.get<Paginated<StockMovement>>('/stock/movements', { query }),
+  receive: (body: { store_id: string; note?: string | null; lines: StockLineInput[] }) =>
+    data(api.post<Resource<StockMovement[]>>('/stock/receive', body)),
+  adjust: (body: {
+    store_id: string
+    reason: 'damage' | 'correction'
+    note?: string | null
+    lines: StockLineInput[]
+  }) => data(api.post<Resource<StockMovement[]>>('/stock/adjustments', body)),
+  setThreshold: (body: {
+    store_id: string
+    variant_id: string
+    low_stock_threshold: string | number | null
+  }) => data(api.patch<Resource<StockLevel>>('/stock/thresholds', body)),
+}
+
+// ---- Printing and labels ----
+export type PrinterInput = Omit<Printer, 'id'>
+export type LabelTemplateInput = Omit<LabelTemplate, 'id'>
+
+export const printersApi = {
+  list: (query: Query = {}) => api.get<Paginated<Printer>>('/printers', { query }),
+  create: (body: PrinterInput) => data(api.post<Resource<Printer>>('/printers', body)),
+  update: (id: string, body: Partial<PrinterInput>) =>
+    data(api.patch<Resource<Printer>>(`/printers/${id}`, body)),
+  remove: (id: string) => api.delete(`/printers/${id}`),
+}
+
+export const labelTemplatesApi = {
+  list: (query: Query = {}) => api.get<Paginated<LabelTemplate>>('/label-templates', { query }),
+  create: (body: LabelTemplateInput) =>
+    data(api.post<Resource<LabelTemplate>>('/label-templates', body)),
+  update: (id: string, body: Partial<LabelTemplateInput>) =>
+    data(api.patch<Resource<LabelTemplate>>(`/label-templates/${id}`, body)),
+  remove: (id: string) => api.delete(`/label-templates/${id}`),
+}
+
+export const labelsApi = {
+  /** Returns the label PDF. */
+  render: (body: {
+    template_id?: string | null
+    store_id?: string | null
+    items: { variant_id: string; copies: number }[]
+  }) => api.postForBlob('/labels/render', body),
+}
+
+// ---- Reports (generic) ----
+export interface ReportFilters {
+  from?: string | null
+  to?: string | null
+  store_id?: string | null
+  user_id?: string | null
+}
+
+export const anyReportApi = {
+  run: (name: ReportName, filters: ReportFilters) =>
+    data(
+      api.get<Resource<Report<Record<string, unknown>>>>(`/reports/${name}`, {
+        query: { ...filters },
+      }),
+    ),
+  csv: (name: ReportName, filters: ReportFilters) =>
+    api.download(`/reports/${name}`, { query: { ...filters, format: 'csv' } }),
 }

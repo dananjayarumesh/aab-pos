@@ -35,3 +35,25 @@ export function formatRate(bps: number): string {
 export function percentToBps(percent: number | null | undefined): number | null {
   return percent === null || percent === undefined ? null : Math.round(percent * 100)
 }
+
+/** "12.000" (unit) → "12"; "1.250" (weight) → "1.250 kg". */
+export function formatQuantity(
+  quantity: string | number | null | undefined,
+  unitType?: 'each' | 'weight' | null,
+): string {
+  if (quantity === null || quantity === undefined || quantity === '') {
+    return '—'
+  }
+
+  const value = Number(quantity)
+  if (unitType === 'weight') {
+    return `${value.toFixed(3)} kg`
+  }
+
+  return Number.isInteger(value) ? String(value) : value.toFixed(3)
+}
+
+/** Rounds a quantity for the API: 3 decimals for weighed items, whole units otherwise. */
+export function roundQuantity(value: number, unitType?: 'each' | 'weight' | null): number {
+  return unitType === 'weight' ? Math.round(value * 1000) / 1000 : Math.round(value)
+}

@@ -16,7 +16,16 @@ import {
 } from 'naive-ui'
 import { useMediaQuery } from '@vueuse/core'
 import {
+  BarChartOutline,
+  BusinessOutline,
   CubeOutline,
+  DesktopOutline,
+  LayersOutline,
+  PersonOutline,
+  PrintOutline,
+  SettingsOutline,
+  SwapVerticalOutline,
+  TicketOutline,
   FolderOpenOutline,
   CloudUploadOutline,
   LogOutOutline,
@@ -74,6 +83,18 @@ const nav: (NavItem | NavGroup)[] = [
         icon: CloudUploadOutline,
         capability: 'catalog.view',
       },
+      {
+        label: 'Print labels',
+        name: 'print-labels',
+        icon: PrintOutline,
+        capability: 'labels.manage',
+      },
+      {
+        label: 'Label templates',
+        name: 'label-templates',
+        icon: TicketOutline,
+        capability: 'catalog.view',
+      },
     ],
   },
   {
@@ -85,7 +106,34 @@ const nav: (NavItem | NavGroup)[] = [
       { label: 'Discounts', name: 'discounts', icon: PricetagsOutline, capability: 'catalog.view' },
     ],
   },
+  {
+    label: 'Stock',
+    key: 'stock-group',
+    icon: LayersOutline,
+    children: [
+      { label: 'Stock levels', name: 'stock', icon: LayersOutline, capability: 'stock.view' },
+      {
+        label: 'Movements',
+        name: 'stock-movements',
+        icon: SwapVerticalOutline,
+        capability: 'stock.view',
+      },
+    ],
+  },
   { label: 'Customers', name: 'customers', icon: PeopleOutline, capability: 'customers.view' },
+  { label: 'Reports', name: 'reports', icon: BarChartOutline, capability: 'reports.view' },
+  {
+    label: 'Business',
+    key: 'business',
+    icon: BusinessOutline,
+    children: [
+      { label: 'Stores', name: 'stores', icon: StorefrontOutline, capability: 'stores.view' },
+      { label: 'Staff', name: 'staff', icon: PersonOutline, capability: 'staff.view' },
+      { label: 'Devices', name: 'devices', icon: DesktopOutline, capability: 'devices.view' },
+      { label: 'Printers', name: 'printers', icon: PrintOutline, capability: 'printers.view' },
+      { label: 'Settings', name: 'settings', icon: SettingsOutline, capability: 'settings.view' },
+    ],
+  },
 ]
 
 function toOption(item: NavItem): MenuOption {
@@ -117,7 +165,7 @@ const menuOptions = computed<MenuOption[]>(() =>
 
 /** Highlight the menu entry for the current section (e.g. item edit → Items). */
 const activeKey = computed(() => (route.meta.menu as string | undefined) ?? (route.name as string))
-const expandedKeys = ref(['catalog', 'pricing'])
+const expandedKeys = ref(['catalog', 'pricing', 'stock-group', 'business'])
 
 const initials = computed(() =>
   (auth.user?.name ?? '?')

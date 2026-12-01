@@ -16,7 +16,6 @@ const rupees = computed({
 <template>
   <NInputNumber
     v-model:value="rupees"
-    :precision="2"
     :min="0"
     :show-button="false"
     :placeholder="placeholder ?? '0.00'"

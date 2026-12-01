@@ -48,6 +48,8 @@ export interface ApiClient {
   delete<T = void>(path: string, options?: RequestOptions): Promise<T>
   /** Fetches a file (CSV, PDF) and returns it as a Blob with its filename. */
   download(path: string, options?: RequestOptions): Promise<{ blob: Blob; filename: string | null }>
+  /** POSTs a JSON body and returns the response file (e.g. a rendered PDF). */
+  postForBlob(path: string, body: unknown, options?: RequestOptions): Promise<Blob>
 }
 
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
@@ -150,6 +152,10 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     post: (path, body, opts) => json('POST', path, { ...opts, body }),
     patch: (path, body, opts) => json('PATCH', path, { ...opts, body }),
     delete: (path, opts) => json('DELETE', path, opts),
+    async postForBlob(path, body, opts) {
+      const response = await send('POST', path, { ...opts, body })
+      return response.blob()
+    },
     async download(path, opts) {
       const response = await send('GET', path, opts)
       const disposition = response.headers.get('Content-Disposition') ?? ''

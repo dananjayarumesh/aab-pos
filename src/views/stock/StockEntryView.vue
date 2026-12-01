@@ -1,0 +1,207 @@
+<script setup lang="ts">
+import { computed, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import {
+  NButton,
+  NCard,
+  NForm,
+  NFormItem,
+  NInput,
+  NInputNumber,
+  NRadioButton,
+  NRadioGroup,
+  NSpace,
+} from 'naive-ui'
+import { stockApi } from '@/api/endpoints'
+import FormErrors from '@/components/FormErrors.vue'
+import MoneyInput from '@/components/MoneyInput.vue'
+import PageHeader from '@/components/PageHeader.vue'
+import StoreSelect from '@/components/StoreSelect.vue'
+import VariantPicker, { type PickedVariant } from '@/components/VariantPicker.vue'
+import { useFormErrors } from '@/composables/useFormErrors'
+import { roundQuantity } from '@/lib/money'
+import { useAuthStore } from '@/stores/auth'
+import { notifySuccess } from '@/ui/feedback'
+
+/** Receiving a delivery, or adjusting stock for damage or a count correction. */
+const props = defineProps<{ mode: 'receive' | 'adjust' }>()
+
+const auth = useAuthStore()
+const router = useRouter()
+const receiving = computed(() => props.mode === 'receive')
+
+interface Line {
+  key: number
+  variantId: string | null
+  variant: PickedVariant | null
+  quantity: number | null
+  /** Adjust only: add to or remove from stock. */
+  direction: 'add' | 'remove'
+  unitCostCents: number | null
+}
+
+let nextKey = 1
+const newLine = (): Line => ({
+  key: nextKey++,
+  variantId: null,
+  variant: null,
+  quantity: null,
+  direction: 'remove',
+  unitCostCents: null,
+})
+
+const form = reactive({
+  storeId: auth.stores.length === 1 ? (auth.stores[0]?.id ?? null) : (null as string | null),
+  reason: 'damage' as 'damage' | 'correction',
+  note: '',
+  lines: [newLine()] as Line[],
+})
+const saving = ref(false)
+const errors = useFormErrors()
+
+function onPick(line: Line, variant: PickedVariant | null): void {
+  line.variant = variant
+  if (receiving.value && variant?.costCents != null && line.unitCostCents === null) {
+    line.unitCostCents = variant.costCents
+  }
+}
+
+/** Quantity as sent to the API (number inputs don't round while typing). */
+const qty = (line: Line): number => roundQuantity(line.quantity ?? 0, line.variant?.unitType)
+
+const ready = computed(
+  () =>
+    !!form.storeId && form.lines.length > 0 && form.lines.every((l) => l.variantId && qty(l) > 0),
+)
+
+async function submit(): Promise<void> {
+  if (!form.storeId) return
+  saving.value = true
+  errors.clear()
+
+  try {
+    if (receiving.value) {
+      await stockApi.receive({
+        store_id: form.storeId,
+        note: form.note.trim() || null,
+        lines: form.lines.map((l) => ({
+          variant_id: l.variantId!,
+          quantity: qty(l),
+          unit_cost_cents: l.unitCostCents,
+        })),
+      })
+    } else {
+      await stockApi.adjust({
+        store_id: form.storeId,
+        reason: form.reason,
+        note: form.note.trim() || null,
+        lines: form.lines.map((l) => ({
+          variant_id: l.variantId!,
+          // Damage always removes stock.
+          quantity_delta: form.reason === 'damage' || l.direction === 'remove' ? -qty(l) : qty(l),
+        })),
+      })
+    }
+    notifySuccess(receiving.value ? 'Stock received' : 'Stock adjusted')
+    await router.push({ name: 'stock' })
+  } catch (e) {
+    errors.handle(e)
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
+<template>
+  <PageHeader
+    :title="receiving ? 'Receive stock' : 'Adjust stock'"
+    :subtitle="
+      receiving
+        ? 'Record a delivery. A unit cost also becomes the item\'s current cost.'
+        : 'Write off damaged stock or correct a count. Adjustments are recorded in the audit log.'
+    "
+  >
+    <template #actions
+      ><NButton @click="router.push({ name: 'stock' })">Back to stock</NButton></template
+    >
+  </PageHeader>
+
+  <NCard>
+    <FormErrors :messages="errors.unmatched(['store_id'])" />
+    <NForm @submit.prevent="submit">
+      <NSpace :size="16" style="margin-bottom: 8px" :wrap="true">
+        <NFormItem
+          label="Store"
+          :feedback="errors.feedback('store_id')"
+          :validation-status="errors.status('store_id')"
+          style="min-width: 240px"
+        >
+          <StoreSelect v-model="form.storeId" />
+        </NFormItem>
+        <NFormItem v-if="!receiving" label="Reason">
+          <NRadioGroup v-model:value="form.reason">
+            <NRadioButton value="damage">Damage / loss</NRadioButton>
+            <NRadioButton value="correction">Count correction</NRadioButton>
+          </NRadioGroup>
+        </NFormItem>
+      </NSpace>
+
+      <div v-for="(line, i) in form.lines" :key="line.key" class="line">
+        <div class="line__item">
+          <VariantPicker v-model="line.variantId" @pick="onPick(line, $event)" />
+        </div>
+        <NRadioGroup
+          v-if="!receiving && form.reason === 'correction'"
+          v-model:value="line.direction"
+          size="small"
+        >
+          <NRadioButton value="add">Add</NRadioButton>
+          <NRadioButton value="remove">Remove</NRadioButton>
+        </NRadioGroup>
+        <NInputNumber
+          v-model:value="line.quantity"
+          :min="0"
+          :placeholder="line.variant?.unitType === 'weight' ? 'kg' : 'Qty'"
+          style="width: 130px"
+        />
+        <div v-if="receiving" style="width: 150px">
+          <MoneyInput v-model="line.unitCostCents" placeholder="Unit cost" />
+        </div>
+        <NButton quaternary :disabled="form.lines.length === 1" @click="form.lines.splice(i, 1)"
+          >Remove</NButton
+        >
+      </div>
+      <NButton dashed size="small" style="margin-bottom: 16px" @click="form.lines.push(newLine())"
+        >+ Add another item</NButton
+      >
+
+      <NFormItem label="Note (optional)">
+        <NInput
+          v-model:value="form.note"
+          :placeholder="
+            receiving ? 'e.g. Delivery #4521 from supplier' : 'e.g. Dropped during unpacking'
+          "
+        />
+      </NFormItem>
+      <NSpace justify="end">
+        <NButton type="primary" attr-type="submit" :loading="saving" :disabled="!ready">{{
+          receiving ? 'Receive stock' : 'Save adjustment'
+        }}</NButton>
+      </NSpace>
+    </NForm>
+  </NCard>
+</template>
+
+<style scoped>
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.line__item {
+  flex: 1 1 320px;
+  min-width: 240px;
+}
+</style>
