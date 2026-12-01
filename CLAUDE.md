@@ -1,0 +1,49 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Back-office web app for AAB POS (tenant owners/managers, plus a super-admin area at `/admin`). Vue 3 + TypeScript, Vite, Pinia, Vue Router, Naive UI, Chart.js. It talks to the API in `../aab-pos-api`; that repo's `docs/DECISIONS.md` and `docs/openapi.json` are the contract.
+
+## Commands
+
+Development runs in Docker (`.devcontainer/docker-compose.yml`); the container keeps its own `node_modules` volume, so run npm inside it, not on the host.
+
+```bash
+make start            # Vite dev server at http://localhost:5173 (port is fixed: the API's CORS allows it)
+make test             # Vitest, single run
+make type-check       # vue-tsc
+make lint             # oxlint + eslint (both with --fix)
+make build            # type-check + production build
+make bash             # shell in the container
+```
+
+Single test file or test name:
+
+```bash
+docker compose -f .devcontainer/docker-compose.yml exec aab-pos-ui npx vitest run src/__tests__/router.spec.ts
+docker compose -f .devcontainer/docker-compose.yml exec aab-pos-ui npx vitest run -t "blocks pages the role cannot use"
+```
+
+The API must be running (`cd ../aab-pos-api && make start`) for the app to work; unit tests mock it.
+
+## Architecture
+
+**The UI library is deliberately contained** so it can be swapped later. `src/api/`, `src/stores/`, `src/lib/` and `src/composables/` must not import Naive UI. Naive-specific code that isn't a template lives in `src/ui/` (theme, locale, `feedback.ts` for toasts/confirm dialogs/loading bar); screens call those helpers, not `useMessage`/`useDialog`.
+
+**API access** (`src/api/`): `client.ts` is a fetch wrapper that throws `ApiError` (status, `code`, `fields`) for the API's `{error: {code, message, fields}}` shape and adds an Idempotency-Key to every write. `index.ts` creates two clients, `api` (back-office token) and `adminApi` (super-admin token), whose token getters and 401 handlers are wired to the session stores in `main.ts` via `configureSession()` to avoid import cycles. Endpoint functions and response types live in `endpoints.ts` and `types.ts`. `listAll()` loads every cursor page (limit 100) for small lists that feed selects.
+
+**Sessions and permissions:** `stores/auth.ts` (tenant user) and `stores/admin.ts` (super admin) are separate and persist only the token and expiry. Login can return `select_tenant` when an email is in several businesses. `lib/permissions.ts` mirrors the API's roles table as capabilities (`catalog.manage`, `stock.view`, …). When the tenant is expired or suspended, `can()` only allows the read-only capabilities in `READ_ONLY_SAFE`. The API enforces everything; this only decides what the UI shows.
+
+**Routing** (`router/index.ts`): `createAppRouter(history)` builds the router plus guards (tests pass a memory history). Route `meta`: `requiresAuth`, `guestOnly`, `admin`/`adminGuestOnly`, `capability` (forbidden page if `auth.can()` fails), and `menu` (which sidebar entry to highlight). The guard loads `/me` once per token and sends suspended tenants to `/suspended`. Sidebar entries are defined in `layouts/AppLayout.vue` (`nav`) and filtered by capability; new screens need both a route and a nav entry.
+
+**Screens:** lists use `composables/useCursorList` (cursor pagination, reloads when the query changes, ignores stale responses). Forms use `composables/useFormErrors`: 422 field errors stay on the form (`feedback()`/`status()` for inline fields, `unmatched()` for the rest via `FormErrors.vue`), other errors become toasts. Money is integer cents (`MoneyInput` edits rupees), quantities are 3-decimal strings, dates are shown in Asia/Colombo (`lib/dates.ts`, `todayInColombo()` for report ranges).
+
+## Naive UI pitfalls (already hit once)
+
+- **Never set `precision` on `NInputNumber`.** With `precision` it only commits its value on blur, so a button disabled until the field has a value can't be clicked straight after typing. Round in code instead (`rupeesToCents`, `percentToBps`, `roundQuantity`).
+- A tab bar without panels uses `NTab`; `NTabPane` with no content renders no labels.
+- Default "Please Input/Select" placeholders are blanked in `src/ui/locale.ts`; pass explicit placeholders where needed.
+
+## Tests
+
+Vitest + jsdom in `src/__tests__/`. `helpers.ts` has `mockApi({'METHOD /path': handler})` (stubs global fetch, paths without `/v1`) plus `user()`/`tenant()` fixtures. Router tests create a fresh router per test with `createAppRouter(createMemoryHistory())`.

@@ -29,6 +29,13 @@ The container keeps its own `node_modules` in a Docker volume, so run npm throug
 
 Port 5173 is fixed (`strictPort`): the API allows this origin for CORS and uses it in email links.
 
+To run one test file or one test by name:
+
+```bash
+docker compose -f .devcontainer/docker-compose.yml exec aab-pos-ui npx vitest run src/__tests__/router.spec.ts
+docker compose -f .devcontainer/docker-compose.yml exec aab-pos-ui npx vitest run -t "blocks pages the role cannot use"
+```
+
 ## Screens
 
 | Area | Path | Who |
@@ -56,3 +63,5 @@ The UI library is kept to one layer so it can be swapped later:
 - `src/components/`, `src/layouts/`, `src/views/`: templates.
 
 Money is integer cents from the API (`MoneyInput` edits rupees). Dates are shown in Asia/Colombo.
+
+See [`CLAUDE.md`](CLAUDE.md) for more architecture notes and known UI-library pitfalls.
