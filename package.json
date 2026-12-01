@@ -1,5 +1,5 @@
 {
-  "name": "vue-project",
+  "name": "aab-pos-bo",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,8 +16,13 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@vicons/ionicons5": "^0.13.0",
+    "@vueuse/core": "^15.1.0",
+    "chart.js": "^4.6.2",
+    "naive-ui": "^2.45.3",
     "pinia": "^4.0.3",
     "vue": "^3.5.42",
+    "vue-chartjs": "^5.3.7",
     "vue-router": "^5.3.1"
   },
   "devDependencies": {

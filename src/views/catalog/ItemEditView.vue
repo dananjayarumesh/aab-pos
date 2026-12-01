@@ -1,0 +1,924 @@
+<script setup lang="ts">
+import { computed, h, onMounted, reactive, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import {
+  NAlert,
+  NButton,
+  NCard,
+  NDataTable,
+  NDynamicTags,
+  NEmpty,
+  NForm,
+  NFormItem,
+  NGi,
+  NGrid,
+  NImage,
+  NInput,
+  NModal,
+  NRadioButton,
+  NRadioGroup,
+  NSelect,
+  NSkeleton,
+  NSpace,
+  NSwitch,
+  NTag,
+  NUpload,
+  type DataTableColumns,
+  type UploadCustomRequestOptions,
+} from 'naive-ui'
+import { api, listAll } from '@/api'
+import { itemsApi, type ItemOption, type VariantInput } from '@/api/endpoints'
+import type { BarcodeType, Category, Item, TaxRate, UnitType, Variant } from '@/api/types'
+import FormErrors from '@/components/FormErrors.vue'
+import MoneyInput from '@/components/MoneyInput.vue'
+import PageHeader from '@/components/PageHeader.vue'
+import { useFormErrors } from '@/composables/useFormErrors'
+import { formatMoney, formatRate } from '@/lib/money'
+import { useAuthStore } from '@/stores/auth'
+import { confirmAction, notifyError, notifySuccess } from '@/ui/feedback'
+
+const props = defineProps<{ id?: string }>()
+
+const auth = useAuthStore()
+const router = useRouter()
+const isNew = computed(() => !props.id)
+const canManage = computed(() => auth.can('catalog.manage'))
+
+const loading = ref(true)
+const item = ref<Item | null>(null)
+const categories = ref<Category[]>([])
+const taxRates = ref<TaxRate[]>([])
+
+const categoryOptions = computed(() =>
+  categories.value.map((c) => ({ label: c.name, value: c.id })),
+)
+const taxOptions = computed(() =>
+  taxRates.value.map((t) => ({
+    label: `${t.name} (${formatRate(t.rate_bps)}${t.is_inclusive ? ', incl.' : ''})`,
+    value: t.id,
+  })),
+)
+
+// ---- General details (create + edit) ----
+const form = reactive({
+  name: '',
+  category_id: null as string | null,
+  unit_type: 'each' as UnitType,
+  track_stock: true,
+  is_active: true,
+  description: '',
+  tax_rate_ids: [] as string[],
+})
+const saving = ref(false)
+const errors = useFormErrors()
+
+// ---- Create only: one default variant, or option combinations ----
+const variantMode = ref<'single' | 'options'>('single')
+const single = reactive({
+  price_cents: null as number | null,
+  cost_cents: null as number | null,
+  sku: '',
+  barcodes: [] as string[],
+})
+const options = ref<ItemOption[]>([{ name: 'Size', values: [] }])
+const optionPrice = reactive({
+  price_cents: null as number | null,
+  cost_cents: null as number | null,
+})
+const combinations = computed(() =>
+  options.value.reduce((n, o) => n * Math.max(o.values.length, 0), 1),
+)
+
+function fillForm(source: Item): void {
+  form.name = source.name
+  form.category_id = source.category_id
+  form.unit_type = source.unit_type
+  form.track_stock = source.track_stock
+  form.is_active = source.is_active
+  form.description = source.description ?? ''
+  form.tax_rate_ids = [...(source.tax_rate_ids ?? [])]
+}
+
+async function loadItem(): Promise<void> {
+  if (!props.id) return
+  item.value = await itemsApi.get(props.id)
+  fillForm(item.value)
+}
+
+onMounted(async () => {
+  try {
+    const [cats, taxes] = await Promise.all([
+      listAll<Category>(api, '/categories'),
+      listAll<TaxRate>(api, '/tax-rates'),
+      loadItem(),
+    ])
+    categories.value = cats
+    taxRates.value = taxes
+    if (isNew.value) {
+      // New items get the default tax rate unless the user changes it.
+      form.tax_rate_ids = taxes.filter((t) => t.is_default).map((t) => t.id)
+    }
+  } catch (e) {
+    notifyError(e)
+  } finally {
+    loading.value = false
+  }
+})
+
+watch(
+  () => props.id,
+  () => void loadItem().catch(notifyError),
+)
+
+const createInline = [
+  'name',
+  'category_id',
+  'unit_type',
+  'description',
+  'tax_rate_ids',
+  'price_cents',
+  'cost_cents',
+  'sku',
+  'barcodes',
+  'options',
+]
+
+async function create(): Promise<void> {
+  saving.value = true
+  errors.clear()
+
+  const variants =
+    variantMode.value === 'single'
+      ? {
+          price_cents: single.price_cents ?? 0,
+          cost_cents: single.cost_cents,
+          sku: single.sku.trim() || null,
+          barcodes: single.barcodes,
+        }
+      : {
+          options: options.value.filter((o) => o.name.trim() && o.values.length),
+          price_cents: optionPrice.price_cents ?? 0,
+          cost_cents: optionPrice.cost_cents,
+        }
+
+  try {
+    const created = await itemsApi.create({
+      name: form.name.trim(),
+      category_id: form.category_id,
+      unit_type: form.unit_type,
+      track_stock: form.track_stock,
+      is_active: form.is_active,
+      description: form.description.trim() || null,
+      tax_rate_ids: form.tax_rate_ids,
+      ...variants,
+    })
+    notifySuccess('Item created')
+    await router.replace({ name: 'item-edit', params: { id: created.id } })
+  } catch (e) {
+    errors.handle(e)
+  } finally {
+    saving.value = false
+  }
+}
+
+async function saveDetails(): Promise<void> {
+  if (!item.value) return
+  saving.value = true
+  errors.clear()
+
+  try {
+    item.value = await itemsApi.update(item.value.id, {
+      name: form.name.trim(),
+      category_id: form.category_id,
+      unit_type: form.unit_type,
+      track_stock: form.track_stock,
+      is_active: form.is_active,
+      description: form.description.trim() || null,
+      tax_rate_ids: form.tax_rate_ids,
+    })
+    fillForm(item.value)
+    notifySuccess('Item saved')
+  } catch (e) {
+    errors.handle(e)
+  } finally {
+    saving.value = false
+  }
+}
+
+async function removeItem(): Promise<void> {
+  if (!item.value) return
+  const ok = await confirmAction({
+    title: `Delete "${item.value.name}"?`,
+    content:
+      'The item and its variants are removed from the catalog. Past sales keep their records.',
+  })
+  if (!ok) return
+
+  try {
+    await itemsApi.remove(item.value.id)
+    notifySuccess('Item deleted')
+    await router.push({ name: 'items' })
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+// ---- Image ----
+const uploading = ref(false)
+
+async function uploadImage({ file, onFinish, onError }: UploadCustomRequestOptions): Promise<void> {
+  if (!item.value || !file.file) return
+  uploading.value = true
+  try {
+    item.value = await itemsApi.uploadImage(item.value.id, file.file)
+    onFinish()
+    notifySuccess('Image uploaded')
+  } catch (e) {
+    onError()
+    notifyError(e)
+  } finally {
+    uploading.value = false
+  }
+}
+
+async function removeImage(): Promise<void> {
+  if (!item.value) return
+  try {
+    item.value = await itemsApi.removeImage(item.value.id)
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+// ---- Variants (edit mode) ----
+const showVariant = ref(false)
+const editingVariant = ref<Variant | null>(null)
+const variantForm = reactive({
+  name: '',
+  sku: '',
+  price_cents: null as number | null,
+  cost_cents: null as number | null,
+  is_active: true,
+  barcodes: [] as string[],
+})
+const variantErrors = useFormErrors()
+const savingVariant = ref(false)
+
+function openVariant(variant: Variant | null): void {
+  editingVariant.value = variant
+  variantForm.name = variant?.name ?? ''
+  variantForm.sku = variant?.sku ?? ''
+  variantForm.price_cents = variant?.price_cents ?? null
+  variantForm.cost_cents = variant?.cost_cents ?? null
+  variantForm.is_active = variant?.is_active ?? true
+  variantForm.barcodes = []
+  variantErrors.clear()
+  showVariant.value = true
+}
+
+async function saveVariant(): Promise<void> {
+  if (!item.value) return
+  savingVariant.value = true
+  const body: VariantInput = {
+    name: variantForm.name.trim(),
+    sku: variantForm.sku.trim() || null,
+    price_cents: variantForm.price_cents ?? 0,
+    cost_cents: variantForm.cost_cents,
+    is_active: variantForm.is_active,
+  }
+
+  try {
+    if (editingVariant.value) {
+      await itemsApi.updateVariant(item.value.id, editingVariant.value.id, body)
+    } else {
+      await itemsApi.addVariant(item.value.id, { ...body, barcodes: variantForm.barcodes })
+    }
+    showVariant.value = false
+    notifySuccess('Variant saved')
+    await loadItem()
+  } catch (e) {
+    variantErrors.handle(e)
+  } finally {
+    savingVariant.value = false
+  }
+}
+
+async function removeVariant(variant: Variant): Promise<void> {
+  if (!item.value) return
+  const ok = await confirmAction({
+    title: `Delete variant "${variant.name}"?`,
+    content: 'Past sales keep their records.',
+  })
+  if (!ok) return
+
+  try {
+    await itemsApi.removeVariant(item.value.id, variant.id)
+    notifySuccess('Variant deleted')
+    await loadItem()
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+// Generate variants from options
+const showGenerate = ref(false)
+const generateOptions = ref<ItemOption[]>([{ name: 'Size', values: [] }])
+const generatePrice = reactive({
+  price_cents: null as number | null,
+  cost_cents: null as number | null,
+})
+const generateErrors = useFormErrors()
+const generating = ref(false)
+
+function openGenerate(): void {
+  // Start from the option names the item already uses.
+  const names = Object.keys(item.value?.variants?.[0]?.option_values ?? {})
+  generateOptions.value = (names.length ? names : ['Size']).map((name) => ({
+    name,
+    values: [
+      ...new Set(
+        (item.value?.variants ?? [])
+          .map((v) => v.option_values?.[name])
+          .filter((v): v is string => !!v),
+      ),
+    ],
+  }))
+  generatePrice.price_cents = item.value?.variants?.[0]?.price_cents ?? null
+  generatePrice.cost_cents = item.value?.variants?.[0]?.cost_cents ?? null
+  generateErrors.clear()
+  showGenerate.value = true
+}
+
+async function generate(): Promise<void> {
+  if (!item.value) return
+  generating.value = true
+  try {
+    const created = await itemsApi.generateVariants(item.value.id, {
+      options: generateOptions.value.filter((o) => o.name.trim() && o.values.length),
+      price_cents: generatePrice.price_cents ?? 0,
+      cost_cents: generatePrice.cost_cents,
+    })
+    showGenerate.value = false
+    notifySuccess(
+      created.length
+        ? `${created.length} variant(s) added`
+        : 'All those combinations already exist',
+    )
+    await loadItem()
+  } catch (e) {
+    generateErrors.handle(e)
+  } finally {
+    generating.value = false
+  }
+}
+
+// Barcodes
+const showBarcode = ref(false)
+const barcodeVariant = ref<Variant | null>(null)
+const barcodeForm = reactive({ barcode: '', type: null as BarcodeType | null })
+const barcodeErrors = useFormErrors()
+const savingBarcode = ref(false)
+
+function openBarcode(variant: Variant): void {
+  barcodeVariant.value = variant
+  barcodeForm.barcode = ''
+  barcodeForm.type = null
+  barcodeErrors.clear()
+  showBarcode.value = true
+}
+
+async function saveBarcode(): Promise<void> {
+  if (!barcodeVariant.value) return
+  savingBarcode.value = true
+  try {
+    const created = await itemsApi.addBarcode(barcodeVariant.value.id, {
+      barcode: barcodeForm.barcode.trim() || null,
+      type: barcodeForm.type,
+    })
+    showBarcode.value = false
+    notifySuccess(barcodeForm.barcode.trim() ? 'Barcode added' : `Generated ${created.barcode}`)
+    await loadItem()
+  } catch (e) {
+    barcodeErrors.handle(e)
+  } finally {
+    savingBarcode.value = false
+  }
+}
+
+async function removeBarcode(variant: Variant, barcodeId: string): Promise<void> {
+  try {
+    await itemsApi.removeBarcode(variant.id, barcodeId)
+    await loadItem()
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+const perKg = computed(() => (form.unit_type === 'weight' ? ' / kg' : ''))
+
+const variantColumns = computed<DataTableColumns<Variant>>(() => [
+  {
+    title: 'Variant',
+    key: 'name',
+    render: (row) =>
+      h('div', [
+        h('div', { style: 'font-weight: 600' }, row.name),
+        row.option_values
+          ? h(
+              'div',
+              { class: 'muted', style: 'font-size: 12px' },
+              Object.entries(row.option_values)
+                .map(([k, v]) => `${k}: ${v}`)
+                .join(' · '),
+            )
+          : null,
+      ]),
+  },
+  { title: 'SKU', key: 'sku' },
+  {
+    title: 'Price',
+    key: 'price_cents',
+    render: (row) => formatMoney(row.price_cents) + perKg.value,
+  },
+  { title: 'Cost', key: 'cost_cents', render: (row) => formatMoney(row.cost_cents) },
+  {
+    title: 'Barcodes',
+    key: 'barcodes',
+    render: (row) =>
+      h(NSpace, { size: 4 }, () => [
+        ...(row.barcodes ?? []).map((b) =>
+          h(
+            NTag,
+            { size: 'small', closable: canManage.value, onClose: () => removeBarcode(row, b.id) },
+            () => b.barcode,
+          ),
+        ),
+        canManage.value
+          ? h(
+              NButton,
+              { size: 'tiny', dashed: true, onClick: () => openBarcode(row) },
+              () => '+ Barcode',
+            )
+          : null,
+      ]),
+  },
+  {
+    title: 'Status',
+    key: 'is_active',
+    render: (row) =>
+      h(
+        NTag,
+        { size: 'small', bordered: false, type: row.is_active ? 'success' : 'default' },
+        () => (row.is_active ? 'Active' : 'Inactive'),
+      ),
+  },
+  ...(canManage.value
+    ? [
+        {
+          title: '',
+          key: 'actions',
+          align: 'right' as const,
+          render: (row: Variant) =>
+            h(NSpace, { justify: 'end' }, () => [
+              h(NButton, { size: 'small', onClick: () => openVariant(row) }, () => 'Edit'),
+              h(
+                NButton,
+                {
+                  size: 'small',
+                  type: 'error',
+                  ghost: true,
+                  disabled: (item.value?.variants?.length ?? 0) <= 1,
+                  onClick: () => removeVariant(row),
+                },
+                () => 'Delete',
+              ),
+            ]),
+        },
+      ]
+    : []),
+])
+</script>
+
+<template>
+  <PageHeader
+    :title="isNew ? 'New item' : (item?.name ?? 'Item')"
+    :subtitle="isNew ? 'Add a product to the catalog.' : undefined"
+  >
+    <template #actions>
+      <NButton @click="router.push({ name: 'items' })">Back to items</NButton>
+      <NButton v-if="!isNew && canManage" type="error" ghost @click="removeItem"
+        >Delete item</NButton
+      >
+    </template>
+  </PageHeader>
+
+  <NSkeleton v-if="loading" text :repeat="8" />
+
+  <template v-else>
+    <NAlert v-if="!canManage" type="info" style="margin-bottom: 16px"
+      >You can view this item but not change it.</NAlert
+    >
+
+    <NGrid cols="1 l:3" responsive="screen" :x-gap="16" :y-gap="16">
+      <NGi span="1 l:2">
+        <NCard title="Details">
+          <FormErrors :messages="errors.unmatched(createInline)" />
+          <NForm :disabled="!canManage" @submit.prevent="isNew ? create() : saveDetails()">
+            <NGrid cols="1 m:2" responsive="screen" :x-gap="16">
+              <NGi span="1 m:2">
+                <NFormItem
+                  label="Name"
+                  :feedback="errors.feedback('name')"
+                  :validation-status="errors.status('name')"
+                >
+                  <NInput v-model:value="form.name" placeholder="e.g. Basmati Rice" />
+                </NFormItem>
+              </NGi>
+              <NGi>
+                <NFormItem
+                  label="Category"
+                  :feedback="errors.feedback('category_id')"
+                  :validation-status="errors.status('category_id')"
+                >
+                  <NSelect
+                    v-model:value="form.category_id"
+                    :options="categoryOptions"
+                    clearable
+                    filterable
+                    placeholder="Uncategorised"
+                  />
+                </NFormItem>
+              </NGi>
+              <NGi>
+                <NFormItem
+                  label="Sold by"
+                  :feedback="errors.feedback('unit_type')"
+                  :validation-status="errors.status('unit_type')"
+                >
+                  <NRadioGroup v-model:value="form.unit_type">
+                    <NRadioButton value="each">Unit</NRadioButton>
+                    <NRadioButton value="weight">Weight (kg)</NRadioButton>
+                  </NRadioGroup>
+                </NFormItem>
+              </NGi>
+              <NGi span="1 m:2">
+                <NFormItem
+                  label="Tax rates"
+                  :feedback="errors.feedback('tax_rate_ids')"
+                  :validation-status="errors.status('tax_rate_ids')"
+                >
+                  <NSelect
+                    v-model:value="form.tax_rate_ids"
+                    :options="taxOptions"
+                    multiple
+                    placeholder="No tax"
+                  />
+                </NFormItem>
+              </NGi>
+              <NGi span="1 m:2">
+                <NFormItem
+                  label="Description"
+                  :feedback="errors.feedback('description')"
+                  :validation-status="errors.status('description')"
+                >
+                  <NInput
+                    v-model:value="form.description"
+                    type="textarea"
+                    placeholder="Optional"
+                    :autosize="{ minRows: 2, maxRows: 5 }"
+                  />
+                </NFormItem>
+              </NGi>
+              <NGi>
+                <NFormItem label="Track stock"
+                  ><NSwitch v-model:value="form.track_stock"
+                /></NFormItem>
+              </NGi>
+              <NGi>
+                <NFormItem label="Active (for sale)"
+                  ><NSwitch v-model:value="form.is_active"
+                /></NFormItem>
+              </NGi>
+            </NGrid>
+
+            <template v-if="isNew">
+              <h3 class="section-title">Price and variants</h3>
+              <NRadioGroup v-model:value="variantMode" style="margin-bottom: 16px">
+                <NRadioButton value="single">One price</NRadioButton>
+                <NRadioButton value="options">Variants (e.g. size, colour)</NRadioButton>
+              </NRadioGroup>
+
+              <NGrid v-if="variantMode === 'single'" cols="1 m:2" responsive="screen" :x-gap="16">
+                <NGi>
+                  <NFormItem
+                    :label="`Price${perKg}`"
+                    :feedback="errors.feedback('price_cents')"
+                    :validation-status="errors.status('price_cents')"
+                  >
+                    <MoneyInput v-model="single.price_cents" />
+                  </NFormItem>
+                </NGi>
+                <NGi>
+                  <NFormItem
+                    :label="`Cost${perKg} (optional)`"
+                    :feedback="errors.feedback('cost_cents')"
+                    :validation-status="errors.status('cost_cents')"
+                  >
+                    <MoneyInput v-model="single.cost_cents" />
+                  </NFormItem>
+                </NGi>
+                <NGi>
+                  <NFormItem
+                    label="SKU"
+                    :feedback="errors.feedback('sku') ?? 'Leave blank to generate one'"
+                    :validation-status="errors.status('sku')"
+                  >
+                    <NInput v-model:value="single.sku" />
+                  </NFormItem>
+                </NGi>
+                <NGi>
+                  <NFormItem
+                    label="Barcodes"
+                    :feedback="errors.feedback('barcodes')"
+                    :validation-status="errors.status('barcodes')"
+                  >
+                    <NDynamicTags v-model:value="single.barcodes" />
+                  </NFormItem>
+                </NGi>
+              </NGrid>
+
+              <template v-else>
+                <div v-for="(option, i) in options" :key="i" class="option-row">
+                  <NInput
+                    v-model:value="option.name"
+                    placeholder="Option name"
+                    style="width: 160px"
+                  />
+                  <NDynamicTags v-model:value="option.values" />
+                  <NButton
+                    v-if="options.length > 1"
+                    quaternary
+                    size="small"
+                    @click="options.splice(i, 1)"
+                    >Remove</NButton
+                  >
+                </div>
+                <NButton
+                  v-if="options.length < 2"
+                  dashed
+                  size="small"
+                  style="margin-bottom: 16px"
+                  @click="options.push({ name: '', values: [] })"
+                >
+                  + Add a second option
+                </NButton>
+                <NGrid cols="1 m:2" responsive="screen" :x-gap="16">
+                  <NGi>
+                    <NFormItem
+                      :label="`Price for each variant${perKg}`"
+                      :feedback="errors.feedback('price_cents')"
+                      :validation-status="errors.status('price_cents')"
+                    >
+                      <MoneyInput v-model="optionPrice.price_cents" />
+                    </NFormItem>
+                  </NGi>
+                  <NGi>
+                    <NFormItem :label="`Cost${perKg} (optional)`"
+                      ><MoneyInput v-model="optionPrice.cost_cents"
+                    /></NFormItem>
+                  </NGi>
+                </NGrid>
+                <p class="muted">
+                  {{ combinations }} variant(s) will be created. You can change each one's price and
+                  add barcodes afterwards.
+                </p>
+              </template>
+            </template>
+
+            <NSpace v-if="canManage" justify="end">
+              <NButton
+                type="primary"
+                attr-type="submit"
+                :loading="saving"
+                :disabled="
+                  !form.name.trim() ||
+                  (isNew && variantMode === 'single' && single.price_cents === null) ||
+                  (isNew &&
+                    variantMode === 'options' &&
+                    (optionPrice.price_cents === null || combinations === 0))
+                "
+              >
+                {{ isNew ? 'Create item' : 'Save details' }}
+              </NButton>
+            </NSpace>
+          </NForm>
+        </NCard>
+      </NGi>
+
+      <NGi v-if="!isNew && item">
+        <NCard title="Image">
+          <NImage
+            v-if="item.image_url"
+            :src="item.image_url"
+            width="100%"
+            object-fit="cover"
+            style="border-radius: 8px; margin-bottom: 12px"
+          />
+          <NEmpty v-else description="No image" style="margin-bottom: 12px" />
+          <NSpace v-if="canManage">
+            <NUpload
+              :show-file-list="false"
+              accept="image/jpeg,image/png,image/webp"
+              :custom-request="uploadImage"
+            >
+              <NButton :loading="uploading">{{ item.image_url ? 'Replace' : 'Upload' }}</NButton>
+            </NUpload>
+            <NButton v-if="item.image_url" quaternary @click="removeImage">Remove</NButton>
+          </NSpace>
+          <p class="muted" style="font-size: 12px">JPG, PNG or WebP, up to 2 MB.</p>
+        </NCard>
+      </NGi>
+    </NGrid>
+
+    <NCard v-if="!isNew && item" title="Variants" style="margin-top: 16px">
+      <template #header-extra>
+        <NSpace v-if="canManage">
+          <NButton size="small" @click="openGenerate">Generate from options</NButton>
+          <NButton size="small" type="primary" @click="openVariant(null)">Add variant</NButton>
+        </NSpace>
+      </template>
+      <NDataTable
+        :columns="variantColumns"
+        :data="item.variants ?? []"
+        :bordered="false"
+        :scroll-x="820"
+      />
+    </NCard>
+  </template>
+
+  <!-- Add / edit variant -->
+  <NModal
+    v-model:show="showVariant"
+    preset="card"
+    :title="editingVariant ? 'Edit variant' : 'Add variant'"
+    style="max-width: 520px"
+  >
+    <FormErrors
+      :messages="variantErrors.unmatched(['name', 'sku', 'price_cents', 'cost_cents', 'barcodes'])"
+    />
+    <NForm @submit.prevent="saveVariant">
+      <NFormItem
+        label="Name"
+        :feedback="variantErrors.feedback('name')"
+        :validation-status="variantErrors.status('name')"
+      >
+        <NInput v-model:value="variantForm.name" placeholder="e.g. Large" />
+      </NFormItem>
+      <NFormItem
+        label="SKU"
+        :feedback="variantErrors.feedback('sku') ?? 'Leave blank to generate one'"
+        :validation-status="variantErrors.status('sku')"
+      >
+        <NInput v-model:value="variantForm.sku" />
+      </NFormItem>
+      <NFormItem
+        :label="`Price${perKg}`"
+        :feedback="variantErrors.feedback('price_cents')"
+        :validation-status="variantErrors.status('price_cents')"
+      >
+        <MoneyInput v-model="variantForm.price_cents" />
+      </NFormItem>
+      <NFormItem
+        :label="`Cost${perKg} (optional)`"
+        :feedback="variantErrors.feedback('cost_cents')"
+        :validation-status="variantErrors.status('cost_cents')"
+      >
+        <MoneyInput v-model="variantForm.cost_cents" />
+      </NFormItem>
+      <NFormItem v-if="!editingVariant" label="Barcodes">
+        <NDynamicTags v-model:value="variantForm.barcodes" />
+      </NFormItem>
+      <NFormItem label="Active"><NSwitch v-model:value="variantForm.is_active" /></NFormItem>
+      <NSpace justify="end">
+        <NButton @click="showVariant = false">Cancel</NButton>
+        <NButton
+          type="primary"
+          attr-type="submit"
+          :loading="savingVariant"
+          :disabled="!variantForm.name.trim() || variantForm.price_cents === null"
+          >Save</NButton
+        >
+      </NSpace>
+    </NForm>
+  </NModal>
+
+  <!-- Generate variants -->
+  <NModal
+    v-model:show="showGenerate"
+    preset="card"
+    title="Generate variants"
+    style="max-width: 600px"
+  >
+    <p class="muted" style="margin-top: 0">Combinations that already exist are skipped.</p>
+    <FormErrors :messages="generateErrors.unmatched([])" />
+    <div v-for="(option, i) in generateOptions" :key="i" class="option-row">
+      <NInput v-model:value="option.name" placeholder="Option name" style="width: 160px" />
+      <NDynamicTags v-model:value="option.values" />
+      <NButton
+        v-if="generateOptions.length > 1"
+        quaternary
+        size="small"
+        @click="generateOptions.splice(i, 1)"
+        >Remove</NButton
+      >
+    </div>
+    <NButton
+      v-if="generateOptions.length < 2"
+      dashed
+      size="small"
+      style="margin-bottom: 16px"
+      @click="generateOptions.push({ name: '', values: [] })"
+    >
+      + Add a second option
+    </NButton>
+    <NGrid cols="2" :x-gap="16">
+      <NGi
+        ><NFormItem :label="`Price${perKg}`"
+          ><MoneyInput v-model="generatePrice.price_cents" /></NFormItem
+      ></NGi>
+      <NGi
+        ><NFormItem :label="`Cost${perKg} (optional)`"
+          ><MoneyInput v-model="generatePrice.cost_cents" /></NFormItem
+      ></NGi>
+    </NGrid>
+    <NSpace justify="end">
+      <NButton @click="showGenerate = false">Cancel</NButton>
+      <NButton
+        type="primary"
+        :loading="generating"
+        :disabled="generatePrice.price_cents === null"
+        @click="generate"
+        >Generate</NButton
+      >
+    </NSpace>
+  </NModal>
+
+  <!-- Add barcode -->
+  <NModal
+    v-model:show="showBarcode"
+    preset="card"
+    :title="`Add barcode · ${barcodeVariant?.name ?? ''}`"
+    style="max-width: 460px"
+  >
+    <FormErrors :messages="barcodeErrors.unmatched(['barcode', 'type'])" />
+    <NForm @submit.prevent="saveBarcode">
+      <NFormItem
+        label="Barcode"
+        :feedback="
+          barcodeErrors.feedback('barcode') ?? 'Leave blank to generate an in-store EAN-13'
+        "
+        :validation-status="barcodeErrors.status('barcode')"
+      >
+        <NInput v-model:value="barcodeForm.barcode" placeholder="Scan or type" />
+      </NFormItem>
+      <NFormItem
+        label="Type"
+        :feedback="barcodeErrors.feedback('type')"
+        :validation-status="barcodeErrors.status('type')"
+      >
+        <NSelect
+          v-model:value="barcodeForm.type"
+          clearable
+          placeholder="Detect automatically"
+          :options="[
+            { label: 'EAN-13', value: 'ean13' },
+            { label: 'UPC-A', value: 'upca' },
+            { label: 'Code 128', value: 'code128' },
+            { label: 'Custom (e.g. scale item code)', value: 'custom' },
+          ]"
+        />
+      </NFormItem>
+      <NSpace justify="end">
+        <NButton @click="showBarcode = false">Cancel</NButton>
+        <NButton type="primary" attr-type="submit" :loading="savingBarcode">{{
+          barcodeForm.barcode.trim() ? 'Add' : 'Generate'
+        }}</NButton>
+      </NSpace>
+    </NForm>
+  </NModal>
+</template>
+
+<style scoped>
+.section-title {
+  margin: 8px 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.option-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+</style>

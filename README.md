@@ -1,4 +1,8 @@
-# vue-project
+# AAB POS Back Office
+
+The back-office web app for [AAB POS](../aab-pos-api): owners and managers manage the catalog, pricing and customers, and see the dashboard. Platform operators use the admin area at `/admin`.
+
+Vue 3 + TypeScript, Vite, Pinia, Vue Router, [Naive UI](https://www.naiveui.com/) (MIT), Chart.js.
 
 ## Local development (Docker)
 
@@ -25,55 +29,27 @@ The container keeps its own `node_modules` in a Docker volume, so run npm throug
 
 Port 5173 is fixed (`strictPort`): the API allows this origin for CORS and uses it in email links.
 
-This template should help get you started developing with Vue 3 in Vite.
+## Screens
 
-## Recommended IDE Setup
+| Area | Path | Who |
+| --- | --- | --- |
+| Sign in (with business picker when an email is in several), sign up, verify email, reset password | `/login`, `/signup`, … | Everyone |
+| Dashboard: today's sales, 14-day chart, low stock | `/` | Owners, managers (cashiers get quick links) |
+| Items: list, search by name/SKU/barcode, editor with variants, barcodes and image | `/items` | View: all; edit: owners, managers |
+| Categories, tax rates, discounts | `/categories`, `/tax-rates`, `/discounts` | View: all; edit: owners, managers |
+| Item CSV import/export | `/items/import` | Import: owners, managers |
+| Customers | `/customers` | All (delete: owners, managers) |
+| Platform admin: tenants, status, billing dates, limits | `/admin` | Super admins (separate sign-in) |
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+Read-only (expired) tenants can view everything but not change it; suspended tenants only see a notice.
 
-## Recommended Browser Setup
+## Structure
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+The UI library is kept to one layer so it can be swapped later:
 
-## Type Support for `.vue` Imports in TS
+- `src/api/`: fetch client (error shape, Idempotency-Key on writes, 401 handling), endpoint functions and types. No UI code.
+- `src/stores/`, `src/lib/`, `src/composables/`: sessions, permissions (mirrors the API's roles table), money/date formatting, cursor-paginated lists and form errors. No UI code.
+- `src/ui/`: everything Naive UI-specific that isn't a template: theme, locale, toasts and confirm dialogs (`feedback.ts`).
+- `src/components/`, `src/layouts/`, `src/views/`: templates.
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Type-Check, Compile and Minify for Production
-
-```sh
-npm run build
-```
-
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-npm run test:unit
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
+Money is integer cents from the API (`MoneyInput` edits rupees). Dates are shown in Asia/Colombo.

@@ -1,0 +1,39 @@
+:root {
+  --text-muted: #6b7280;
+  --surface-muted: #f3f4f6;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: #f4f6f9;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: #2563eb;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.toolbar > * {
+  min-width: 180px;
+}
+
+.toolbar__search {
+  flex: 1 1 260px;
+}

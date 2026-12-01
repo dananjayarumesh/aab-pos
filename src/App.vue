@@ -1,12 +1,13 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { RouterView } from 'vue-router'
+import { NConfigProvider, NGlobalStyle, dateEnUS } from 'naive-ui'
+import { locale } from '@/ui/locale'
+import { themeOverrides } from '@/ui/theme'
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit
-    <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to
-    read the documentation
-  </p>
+  <NConfigProvider :theme-overrides="themeOverrides" :locale="locale" :date-locale="dateEnUS">
+    <NGlobalStyle />
+    <RouterView />
+  </NConfigProvider>
 </template>
-
-<style scoped></style>
