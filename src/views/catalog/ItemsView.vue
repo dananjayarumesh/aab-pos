@@ -16,6 +16,7 @@ import { notifyError } from '@/ui/feedback'
 const auth = useAuthStore()
 const router = useRouter()
 const canManage = computed(() => auth.can('catalog.manage'))
+const weighedGoods = computed(() => auth.hasFeature('weighed_goods'))
 
 const search = ref('')
 const q = refDebounced(search, 300)
@@ -53,7 +54,7 @@ function priceRange(item: Item): string {
   return (min === max ? formatMoney(min) : `${formatMoney(min)} – ${formatMoney(max)}`) + suffix
 }
 
-const columns: DataTableColumns<Item> = [
+const columns = computed<DataTableColumns<Item>>(() => [
   {
     title: 'Item',
     key: 'name',
@@ -80,11 +81,16 @@ const columns: DataTableColumns<Item> = [
   },
   { title: 'Category', key: 'category', render: (row) => row.category?.name ?? '—' },
   { title: 'Price', key: 'price', render: priceRange },
-  {
-    title: 'Sold by',
-    key: 'unit_type',
-    render: (row) => (row.unit_type === 'weight' ? 'Weight (kg)' : 'Unit'),
-  },
+  // Only businesses with weighed goods sell by weight.
+  ...(weighedGoods.value
+    ? [
+        {
+          title: 'Sold by',
+          key: 'unit_type',
+          render: (row: Item) => (row.unit_type === 'weight' ? 'Weight (kg)' : 'Unit'),
+        },
+      ]
+    : []),
   {
     title: 'Status',
     key: 'is_active',
@@ -95,7 +101,7 @@ const columns: DataTableColumns<Item> = [
         () => (row.is_active ? 'Active' : 'Inactive'),
       ),
   },
-]
+])
 </script>
 
 <template>
@@ -135,6 +141,7 @@ const columns: DataTableColumns<Item> = [
         style="width: 150px"
       />
       <NSelect
+        v-if="weighedGoods"
         v-model:value="unitType"
         :options="[
           { label: 'Sold by unit', value: 'each' },

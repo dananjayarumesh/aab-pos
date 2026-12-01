@@ -32,9 +32,22 @@ export interface WeightBarcodeLayout {
   divisor: number
 }
 
+/** Keys of the API's config/features.php (only features that exist are listed). */
+export type FeatureKey = 'weighed_goods'
+
+export type BusinessType = 'supermarket' | 'clothing' | 'electronics' | 'general'
+
+export interface BusinessTypeCatalog {
+  business_types: { key: BusinessType; label: string }[]
+  features: { key: FeatureKey; label: string; business_types: BusinessType[] }[]
+}
+
 export interface Tenant {
   id: string
   name: string
+  business_type: BusinessType
+  /** Enabled optional features (business type defaults plus super-admin overrides). */
+  features: FeatureKey[]
   owner_email: string
   status: TenantStatus
   effective_status: TenantStatus
@@ -48,6 +61,8 @@ export interface Tenant {
     receipt_footer: string | null
     prices_include_tax: boolean
     weight_barcode: WeightBarcodeLayout
+    /** When set, receipts print as tax invoices. */
+    vat_registration_no: string | null
   }
   usage?: { stores: number; devices: number }
 }
@@ -159,6 +174,9 @@ export interface Customer {
   name: string
   phone: string | null
   email: string | null
+  address: string | null
+  /** VAT/TIN number, printed on tax invoices. */
+  tax_registration_no: string | null
   notes: string | null
   created_at: string
 }
@@ -206,6 +224,9 @@ export interface LowStockRow {
 export interface AdminTenant {
   id: string
   name: string
+  business_type: BusinessType
+  feature_overrides: Partial<Record<FeatureKey, boolean>>
+  features: FeatureKey[]
   owner_email: string
   status: TenantStatus
   effective_status: TenantStatus

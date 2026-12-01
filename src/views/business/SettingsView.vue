@@ -22,12 +22,14 @@ import type { Tenant } from '@/api/types'
 import FormErrors from '@/components/FormErrors.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
+import { businessTypeLabel } from '@/lib/businessTypes'
 import { formatDate } from '@/lib/dates'
 import { useAuthStore } from '@/stores/auth'
 import { notifyError, notifySuccess } from '@/ui/feedback'
 
 const auth = useAuthStore()
 const canManage = computed(() => auth.can('tenant.manage'))
+const weighedGoods = computed(() => auth.hasFeature('weighed_goods'))
 const tenant = ref<Tenant | null>(null)
 const saving = ref(false)
 const errors = useFormErrors()
@@ -35,6 +37,7 @@ const errors = useFormErrors()
 const form = reactive({
   name: '',
   receipt_footer: '',
+  vat_registration_no: '',
   prices_include_tax: true,
   default_allow_negative_stock: true,
   weight: { enabled: true, prefix: '2', item_code_digits: 6, weight_digits: 5, divisor: 1000 },
@@ -43,6 +46,7 @@ const form = reactive({
 function fill(t: Tenant): void {
   form.name = t.name
   form.receipt_footer = t.settings.receipt_footer ?? ''
+  form.vat_registration_no = t.settings.vat_registration_no ?? ''
   form.prices_include_tax = t.settings.prices_include_tax
   form.default_allow_negative_stock = t.settings.default_allow_negative_stock
   Object.assign(form.weight, t.settings.weight_barcode)
@@ -73,9 +77,11 @@ async function save(): Promise<void> {
       name: form.name.trim(),
       settings: {
         receipt_footer: form.receipt_footer.trim() || null,
+        vat_registration_no: form.vat_registration_no.trim() || null,
         prices_include_tax: form.prices_include_tax,
         default_allow_negative_stock: form.default_allow_negative_stock,
-        weight_barcode: { ...form.weight },
+        // Only sent when the business sells weighed goods (otherwise the section is hidden).
+        ...(weighedGoods.value ? { weight_barcode: { ...form.weight } } : {}),
       },
     })
     fill(tenant.value)
@@ -96,7 +102,11 @@ async function save(): Promise<void> {
   <NGrid v-else cols="1 l:3" responsive="screen" :x-gap="16" :y-gap="16">
     <NGi span="1 l:2">
       <NCard title="Business">
-        <FormErrors :messages="errors.unmatched(['name', 'settings.receipt_footer'])" />
+        <FormErrors
+          :messages="
+            errors.unmatched(['name', 'settings.receipt_footer', 'settings.vat_registration_no'])
+          "
+        />
         <NForm :disabled="!canManage" @submit.prevent="save">
           <NFormItem
             label="Business name"
@@ -119,6 +129,20 @@ async function save(): Promise<void> {
             />
           </NFormItem>
           <NFormItem
+            label="VAT registration number"
+            :feedback="
+              errors.feedback('settings.vat_registration_no') ??
+              'When set, receipts print as tax invoices showing this number.'
+            "
+            :validation-status="errors.status('settings.vat_registration_no')"
+          >
+            <NInput
+              v-model:value="form.vat_registration_no"
+              :maxlength="32"
+              placeholder="e.g. 123456789-7000"
+            />
+          </NFormItem>
+          <NFormItem
             label="Prices include tax"
             feedback="How prices are entered and shown. Each tax rate's own setting decides how it is calculated."
           >
@@ -128,56 +152,58 @@ async function save(): Promise<void> {
             <NSwitch v-model:value="form.default_allow_negative_stock" />
           </NFormItem>
 
-          <h3 class="section-title">Scale barcodes (weighed items)</h3>
-          <p class="muted" style="margin-top: 0">
-            For EAN-13 labels printed by a scale: prefix, item code, weight in grams and a check
-            digit. The item code is looked up as an item's barcode.
-          </p>
-          <NFormItem label="Read weight from scale barcodes"
-            ><NSwitch v-model:value="form.weight.enabled"
-          /></NFormItem>
-          <NGrid cols="2 m:4" responsive="screen" :x-gap="12">
-            <NGi
-              ><NFormItem label="Prefix"
-                ><NInput
-                  v-model:value="form.weight.prefix"
-                  :maxlength="2"
-                  :allow-input="(v: string) => /^\d*$/.test(v)" /></NFormItem
-            ></NGi>
-            <NGi
-              ><NFormItem label="Item code digits"
-                ><NInputNumber
-                  v-model:value="form.weight.item_code_digits"
-                  :min="4"
-                  :max="6" /></NFormItem
-            ></NGi>
-            <NGi
-              ><NFormItem label="Weight digits"
-                ><NInputNumber
-                  v-model:value="form.weight.weight_digits"
-                  :min="4"
-                  :max="6" /></NFormItem
-            ></NGi>
-            <NGi
-              ><NFormItem label="Weight divisor"
-                ><NInputNumber
-                  v-model:value="form.weight.divisor"
-                  :min="1"
-                  :max="1000" /></NFormItem
-            ></NGi>
-          </NGrid>
-          <NAlert :type="layoutLength === 13 ? 'default' : 'error'" style="margin-bottom: 16px">
-            Layout: <code>{{ layoutExample }}</code> ({{ layoutLength }} digits{{
-              layoutLength === 13 ? '' : ' — must total 13'
-            }})
-          </NAlert>
+          <template v-if="weighedGoods">
+            <h3 class="section-title">Scale barcodes (weighed items)</h3>
+            <p class="muted" style="margin-top: 0">
+              For EAN-13 labels printed by a scale: prefix, item code, weight in grams and a check
+              digit. The item code is looked up as an item's barcode.
+            </p>
+            <NFormItem label="Read weight from scale barcodes"
+              ><NSwitch v-model:value="form.weight.enabled"
+            /></NFormItem>
+            <NGrid cols="2 m:4" responsive="screen" :x-gap="12">
+              <NGi
+                ><NFormItem label="Prefix"
+                  ><NInput
+                    v-model:value="form.weight.prefix"
+                    :maxlength="2"
+                    :allow-input="(v: string) => /^\d*$/.test(v)" /></NFormItem
+              ></NGi>
+              <NGi
+                ><NFormItem label="Item code digits"
+                  ><NInputNumber
+                    v-model:value="form.weight.item_code_digits"
+                    :min="4"
+                    :max="6" /></NFormItem
+              ></NGi>
+              <NGi
+                ><NFormItem label="Weight digits"
+                  ><NInputNumber
+                    v-model:value="form.weight.weight_digits"
+                    :min="4"
+                    :max="6" /></NFormItem
+              ></NGi>
+              <NGi
+                ><NFormItem label="Weight divisor"
+                  ><NInputNumber
+                    v-model:value="form.weight.divisor"
+                    :min="1"
+                    :max="1000" /></NFormItem
+              ></NGi>
+            </NGrid>
+            <NAlert :type="layoutLength === 13 ? 'default' : 'error'" style="margin-bottom: 16px">
+              Layout: <code>{{ layoutExample }}</code> ({{ layoutLength }} digits{{
+                layoutLength === 13 ? '' : ' — must total 13'
+              }})
+            </NAlert>
+          </template>
 
           <NSpace v-if="canManage" justify="end">
             <NButton
               type="primary"
               attr-type="submit"
               :loading="saving"
-              :disabled="!form.name.trim() || layoutLength !== 13"
+              :disabled="!form.name.trim() || (weighedGoods && layoutLength !== 13)"
               >Save settings</NButton
             >
           </NSpace>
@@ -203,6 +229,9 @@ async function save(): Promise<void> {
               {{ tenant.effective_status }}
             </NTag>
           </NDescriptionsItem>
+          <NDescriptionsItem label="Business type">{{
+            businessTypeLabel(tenant.business_type)
+          }}</NDescriptionsItem>
           <NDescriptionsItem v-if="tenant.trial_ends_at" label="Trial ends">{{
             formatDate(tenant.trial_ends_at)
           }}</NDescriptionsItem>

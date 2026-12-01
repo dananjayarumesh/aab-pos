@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { authApi } from '@/api/endpoints'
-import type { LoginSuccess, Store, Tenant, TenantChoice, User } from '@/api/types'
+import type { FeatureKey, LoginSuccess, Store, Tenant, TenantChoice, User } from '@/api/types'
 import { can as canDo, type Capability } from '@/lib/permissions'
 import { safeStorage } from '@/lib/storage'
 
@@ -35,6 +35,11 @@ export const useAuthStore = defineStore('auth', () => {
 
   function can(capability: Capability): boolean {
     return canDo(role.value, capability, status.value ?? undefined)
+  }
+
+  /** Whether the tenant's business type (or a super-admin override) enables a feature. */
+  function hasFeature(feature: FeatureKey): boolean {
+    return tenant.value?.features?.includes(feature) ?? false
   }
 
   function startSession(session: LoginSuccess): void {
@@ -99,6 +104,7 @@ export const useAuthStore = defineStore('auth', () => {
     status,
     isReadOnly,
     can,
+    hasFeature,
     login,
     fetchMe,
     clear,

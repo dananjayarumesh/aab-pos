@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h, onMounted, reactive, ref } from 'vue'
+import { computed, h, onMounted, reactive, ref } from 'vue'
 import { refDebounced } from '@vueuse/core'
 import {
   NButton,
@@ -16,13 +16,20 @@ import {
   NTag,
   type DataTableColumns,
 } from 'naive-ui'
-import { adminTenantsApi } from '@/api/endpoints'
-import type { AdminTenant, TenantStatus } from '@/api/types'
+import { adminTenantsApi, authApi } from '@/api/endpoints'
+import type {
+  AdminTenant,
+  BusinessType,
+  BusinessTypeCatalog,
+  FeatureKey,
+  TenantStatus,
+} from '@/api/types'
 import CursorPager from '@/components/CursorPager.vue'
 import FormErrors from '@/components/FormErrors.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useCursorList } from '@/composables/useCursorList'
 import { useFormErrors } from '@/composables/useFormErrors'
+import { BUSINESS_TYPE_LABELS, FEATURE_LABELS, businessTypeLabel } from '@/lib/businessTypes'
 import { formatDate, formatDateTime } from '@/lib/dates'
 import { notifySuccess } from '@/ui/feedback'
 
@@ -47,7 +54,26 @@ const list = useCursorList<AdminTenant>(adminTenantsApi.list, () => ({
   q: q.value,
   status: status.value,
 }))
-onMounted(() => list.load())
+// Business types and which features each gets by default (the API's feature catalog).
+const catalog = ref<BusinessTypeCatalog>({
+  business_types: (Object.keys(BUSINESS_TYPE_LABELS) as BusinessType[]).map((key) => ({
+    key,
+    label: BUSINESS_TYPE_LABELS[key],
+  })),
+  features: [],
+})
+const typeOptions = computed(() =>
+  catalog.value.business_types.map((t) => ({ label: t.label, value: t.key })),
+)
+
+onMounted(async () => {
+  await list.load()
+  try {
+    catalog.value = await authApi.businessTypes()
+  } catch {
+    // Without the catalog the type can still be changed; feature overrides are hidden.
+  }
+})
 
 function statusTag(row: AdminTenant) {
   const tags = [
@@ -76,6 +102,7 @@ const columns: DataTableColumns<AdminTenant> = [
       ]),
   },
   { title: 'Status', key: 'status', render: statusTag },
+  { title: 'Type', key: 'business_type', render: (row) => businessTypeLabel(row.business_type) },
   {
     title: 'Verified',
     key: 'email_verified_at',
@@ -110,8 +137,25 @@ const form = reactive({
   paid_until: null as number | null,
   max_stores: 1,
   max_devices: 2,
+  business_type: 'general' as BusinessType,
+  /** Per feature: 'default' (follow the business type), 'on' or 'off'. */
+  overrides: {} as Partial<Record<FeatureKey, 'default' | 'on' | 'off'>>,
 })
 const saving = ref(false)
+
+function defaultOn(feature: FeatureKey): boolean {
+  return !!catalog.value.features
+    .find((f) => f.key === feature)
+    ?.business_types.includes(form.business_type)
+}
+
+function overrideOptions(feature: FeatureKey) {
+  return [
+    { label: `Default for type (${defaultOn(feature) ? 'on' : 'off'})`, value: 'default' },
+    { label: 'Always on', value: 'on' },
+    { label: 'Always off', value: 'off' },
+  ]
+}
 const errors = useFormErrors()
 
 function open(tenant: AdminTenant): void {
@@ -120,6 +164,13 @@ function open(tenant: AdminTenant): void {
   form.paid_until = tenant.paid_until ? new Date(tenant.paid_until).getTime() : null
   form.max_stores = tenant.max_stores
   form.max_devices = tenant.max_devices
+  form.business_type = tenant.business_type
+  form.overrides = Object.fromEntries(
+    catalog.value.features.map((f) => {
+      const value = tenant.feature_overrides[f.key]
+      return [f.key, value === undefined ? 'default' : value ? 'on' : 'off']
+    }),
+  )
   errors.clear()
   showForm.value = true
 }
@@ -136,6 +187,13 @@ async function save(): Promise<void> {
         : null,
       max_stores: form.max_stores,
       max_devices: form.max_devices,
+      business_type: form.business_type,
+      feature_overrides: Object.fromEntries(
+        Object.entries(form.overrides).map(([key, mode]) => [
+          key,
+          mode === 'default' ? null : mode === 'on',
+        ]),
+      ),
     })
     showForm.value = false
     notifySuccess('Tenant updated. The change is in the audit log.')
@@ -175,7 +233,7 @@ async function save(): Promise<void> {
       :data="list.rows.value"
       :loading="list.loading.value"
       :bordered="false"
-      :scroll-x="1100"
+      :scroll-x="1250"
     />
     <CursorPager
       :has-prev="!!list.prevCursor.value"
@@ -193,7 +251,16 @@ async function save(): Promise<void> {
     style="max-width: 480px"
   >
     <FormErrors
-      :messages="errors.unmatched(['status', 'paid_until', 'max_stores', 'max_devices'])"
+      :messages="
+        errors.unmatched([
+          'status',
+          'paid_until',
+          'max_stores',
+          'max_devices',
+          'business_type',
+          'feature_overrides',
+        ])
+      "
     />
     <NForm @submit.prevent="save">
       <NFormItem
@@ -226,10 +293,42 @@ async function save(): Promise<void> {
           <NInputNumber v-model:value="form.max_devices" :min="1" :max="10000" />
         </NFormItem>
       </NSpace>
-      <NSpace justify="end">
+      <NFormItem
+        label="Business type"
+        :feedback="errors.feedback('business_type') ?? 'Decides which features the business gets.'"
+        :validation-status="errors.status('business_type')"
+      >
+        <NSelect v-model:value="form.business_type" :options="typeOptions" />
+      </NFormItem>
+      <template v-if="catalog.features.length">
+        <h4 class="features-title">Features</h4>
+        <NFormItem
+          v-for="feature in catalog.features"
+          :key="feature.key"
+          :label="FEATURE_LABELS[feature.key] ?? feature.label"
+          label-placement="left"
+          :label-width="220"
+          :show-feedback="false"
+          style="margin-bottom: 8px"
+        >
+          <NSelect
+            v-model:value="form.overrides[feature.key]"
+            :options="overrideOptions(feature.key)"
+          />
+        </NFormItem>
+      </template>
+      <NSpace justify="end" style="margin-top: 16px">
         <NButton @click="showForm = false">Cancel</NButton>
         <NButton type="primary" attr-type="submit" :loading="saving">Save</NButton>
       </NSpace>
     </NForm>
   </NModal>
 </template>
+
+<style scoped>
+.features-title {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+</style>

@@ -40,7 +40,7 @@ docker compose -f .devcontainer/docker-compose.yml exec aab-pos-ui npx vitest ru
 
 | Area | Path | Who |
 | --- | --- | --- |
-| Sign in (with business picker when an email is in several), sign up, verify email, reset password | `/login`, `/signup`, … | Everyone |
+| Sign in (with business picker when an email is in several), sign up (with business type), verify email, reset password | `/login`, `/signup`, … | Everyone |
 | Dashboard: today's sales, 14-day chart, low stock | `/` | Owners, managers (cashiers get quick links) |
 | Items: list, search by name/SKU/barcode, editor with variants, barcodes and image; CSV import/export | `/items`, `/items/import` | View: all; edit: owners, managers |
 | Categories, tax rates, discounts | `/categories`, `/tax-rates`, `/discounts` | View: all; edit: owners, managers |
@@ -49,7 +49,7 @@ docker compose -f .devcontainer/docker-compose.yml exec aab-pos-ui npx vitest ru
 | Customers | `/customers` | All (delete: owners, managers) |
 | Reports (10, with business-date range, store and staff filters, CSV export) | `/reports/:report` | Owners; managers for their stores |
 | Stores, staff (roles, PINs, store access), devices (pairing codes, revoke), printers, settings | `/stores`, `/staff`, `/devices`, `/printers`, `/settings` | Owners (stores and printers are viewable by all) |
-| Platform admin: tenants, status, billing dates, limits | `/admin` | Super admins (separate sign-in) |
+| Platform admin: tenants, status, billing dates, limits, business type and feature overrides | `/admin` | Super admins (separate sign-in) |
 
 Read-only (expired) tenants can view everything but not change it; suspended tenants only see a notice.
 

@@ -36,6 +36,8 @@ export function mockApi(routes: Record<string, (init: RequestInit) => Response>)
 export const tenant = (overrides: Record<string, unknown> = {}) => ({
   id: 't1',
   name: 'Lanka Mart',
+  business_type: 'supermarket',
+  features: ['weighed_goods'],
   owner_email: 'owner@lankamart.lk',
   status: 'active',
   effective_status: 'active',

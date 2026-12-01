@@ -154,4 +154,36 @@ describe('auth store', () => {
     expect(auth.can('catalog.manage')).toBe(false)
     expect(auth.can('catalog.view')).toBe(true)
   })
+
+  it('knows which optional features the tenant has', async () => {
+    mockApi({
+      'POST /login': () =>
+        jsonResponse(200, {
+          data: {
+            token: 't',
+            token_type: 'Bearer',
+            expires_at: expiresAt(),
+            user: user(),
+            tenant: tenant(),
+          },
+        }),
+      'GET /me': () =>
+        jsonResponse(200, {
+          data: {
+            user: user(),
+            tenant: tenant({ business_type: 'clothing', features: [] }),
+            stores: [],
+          },
+        }),
+    })
+    const auth = useAuthStore()
+    expect(auth.hasFeature('weighed_goods')).toBe(false)
+
+    await auth.login('a@b.lk', 'pw')
+    expect(auth.tenant?.business_type).toBe('clothing')
+    expect(auth.hasFeature('weighed_goods')).toBe(false)
+
+    auth.tenant = { ...auth.tenant!, features: ['weighed_goods'] }
+    expect(auth.hasFeature('weighed_goods')).toBe(true)
+  })
 })

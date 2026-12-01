@@ -4,10 +4,13 @@ import type {
   AdminTenant,
   Barcode,
   BarcodeType,
+  BusinessType,
+  BusinessTypeCatalog,
   Category,
   Customer,
   Device,
   Discount,
+  FeatureKey,
   ImportResult,
   Item,
   LabelTemplate,
@@ -42,6 +45,7 @@ export const authApi = {
     owner_name: string
     email: string
     password: string
+    business_type?: BusinessType
     turnstile_token?: string
   }) =>
     data(
@@ -60,6 +64,7 @@ export const authApi = {
   resetPassword: (body: { email: string; token: string; password: string }) =>
     api.post('/password/reset', body),
   me: () => data(api.get<Resource<Me>>('/me')),
+  businessTypes: () => data(api.get<Resource<BusinessTypeCatalog>>('/business-types')),
   tenant: () => data(api.get<Resource<Tenant>>('/tenant')),
 }
 
@@ -154,6 +159,8 @@ export type CustomerInput = {
   name: string
   phone?: string | null
   email?: string | null
+  address?: string | null
+  tax_registration_no?: string | null
   notes?: string | null
 }
 
@@ -196,6 +203,9 @@ export interface AdminTenantUpdate {
   paid_until?: string | null
   max_stores?: number
   max_devices?: number
+  business_type?: BusinessType
+  /** null removes the override (back to the business type's default). */
+  feature_overrides?: Partial<Record<FeatureKey, boolean | null>>
 }
 
 export const adminTenantsApi = {
@@ -219,6 +229,7 @@ export interface TenantSettingsInput {
     receipt_footer: string | null
     prices_include_tax: boolean
     weight_barcode: Partial<WeightBarcodeLayout>
+    vat_registration_no: string | null
   }>
 }
 

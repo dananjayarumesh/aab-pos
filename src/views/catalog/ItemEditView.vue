@@ -40,6 +40,8 @@ import { confirmAction, notifyError, notifySuccess } from '@/ui/feedback'
 const props = defineProps<{ id?: string }>()
 
 const auth = useAuthStore()
+// Weighed items need the weighed_goods feature; an existing weighed item still shows its unit.
+const showUnitType = computed(() => auth.hasFeature('weighed_goods') || form.unit_type === 'weight')
 const router = useRouter()
 const isNew = computed(() => !props.id)
 const canManage = computed(() => auth.can('catalog.manage'))
@@ -549,7 +551,7 @@ const variantColumns = computed<DataTableColumns<Variant>>(() => [
                   />
                 </NFormItem>
               </NGi>
-              <NGi>
+              <NGi v-if="showUnitType">
                 <NFormItem
                   label="Sold by"
                   :feedback="errors.feedback('unit_type')"

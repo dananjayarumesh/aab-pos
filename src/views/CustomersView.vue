@@ -33,7 +33,14 @@ onMounted(() => list.load())
 
 const showForm = ref(false)
 const editing = ref<Customer | null>(null)
-const form = reactive({ name: '', phone: '', email: '', notes: '' })
+const form = reactive({
+  name: '',
+  phone: '',
+  email: '',
+  address: '',
+  tax_registration_no: '',
+  notes: '',
+})
 const saving = ref(false)
 const errors = useFormErrors()
 
@@ -42,6 +49,8 @@ function open(customer: Customer | null): void {
   form.name = customer?.name ?? ''
   form.phone = customer?.phone ?? ''
   form.email = customer?.email ?? ''
+  form.address = customer?.address ?? ''
+  form.tax_registration_no = customer?.tax_registration_no ?? ''
   form.notes = customer?.notes ?? ''
   errors.clear()
   showForm.value = true
@@ -53,6 +62,8 @@ async function save(): Promise<void> {
     name: form.name.trim(),
     phone: form.phone.trim() || null,
     email: form.email.trim() || null,
+    address: form.address.trim() || null,
+    tax_registration_no: form.tax_registration_no.trim() || null,
     notes: form.notes.trim() || null,
   }
   try {
@@ -153,7 +164,11 @@ const columns = computed<DataTableColumns<Customer>>(() => [
     :title="editing ? 'Edit customer' : 'Add customer'"
     style="max-width: 480px"
   >
-    <FormErrors :messages="errors.unmatched(['name', 'phone', 'email', 'notes'])" />
+    <FormErrors
+      :messages="
+        errors.unmatched(['name', 'phone', 'email', 'address', 'tax_registration_no', 'notes'])
+      "
+    />
     <NForm @submit.prevent="save">
       <NFormItem
         label="Name"
@@ -172,6 +187,26 @@ const columns = computed<DataTableColumns<Customer>>(() => [
         :feedback="errors.feedback('email')"
         :validation-status="errors.status('email')"
         ><NInput v-model:value="form.email"
+      /></NFormItem>
+      <NFormItem
+        label="Address"
+        :feedback="errors.feedback('address')"
+        :validation-status="errors.status('address')"
+      >
+        <NInput
+          v-model:value="form.address"
+          type="textarea"
+          :autosize="{ minRows: 2, maxRows: 4 }"
+        />
+      </NFormItem>
+      <NFormItem
+        label="VAT / TIN number"
+        :feedback="
+          errors.feedback('tax_registration_no') ??
+          'For business customers; printed on tax invoices.'
+        "
+        :validation-status="errors.status('tax_registration_no')"
+        ><NInput v-model:value="form.tax_registration_no" :maxlength="32"
       /></NFormItem>
       <NFormItem
         label="Notes"
