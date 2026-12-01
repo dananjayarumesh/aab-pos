@@ -1,0 +1,23 @@
+name: aab-pos-ui
+
+services:
+  aab-pos-ui:
+    image: aab-pos-ui-dev
+    build: .
+    container_name: aab_pos_ui
+    working_dir: /work
+    # VS Code (devcontainer.json) overrides this to keep the container idle;
+    # `make start` uses it to run the Vite dev server.
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "5173:5173" # Vite dev server. The API's CORS and email links expect this port.
+    volumes:
+      - ..:/work
+      # The container keeps its own node_modules: the host's has macOS-native
+      # binaries (rollup, esbuild, oxlint) that don't run on Linux.
+      - node_modules:/work/node_modules
+    environment:
+      - ENVIRONMENT=local
+
+volumes:
+  node_modules:

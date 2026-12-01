@@ -1,0 +1,30 @@
+// See https://aka.ms/vscode-remote/devcontainer.json for format details.
+{
+  "name": "aab-pos-ui",
+  "dockerComposeFile": ["docker-compose.yml"],
+  // Must match the service name in docker-compose.yml.
+  "service": "aab-pos-ui",
+  "workspaceFolder": "/work",
+  "overrideCommand": true,
+  "postCreateCommand": "npm install",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Vue.volar",
+        "dbaeumer.vscode-eslint",
+        "oxc.oxc-vscode",
+        "esbenp.prettier-vscode",
+        "vitest.explorer",
+        "editorconfig.editorconfig",
+        "eamodio.gitlens",
+        "ms-azuretools.vscode-docker"
+      ],
+      "settings": {
+        "remote.autoForwardPorts": false,
+        "remote.restoreForwardedPorts": false
+      }
+    }
+  },
+  "shutdownAction": "stopCompose",
+  "remoteUser": "node"
+}
