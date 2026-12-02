@@ -14,6 +14,7 @@ import {
   NGrid,
   NImage,
   NInput,
+  NInputNumber,
   NModal,
   NRadioButton,
   NRadioGroup,
@@ -41,6 +42,20 @@ const props = defineProps<{ id?: string }>()
 
 const auth = useAuthStore()
 // Weighed items need the weighed_goods feature; an existing weighed item still shows its unit.
+// Serial numbers and warranty are an electronics feature; an item that already tracks
+// serials keeps showing the settings.
+const showSerials = computed(
+  () => auth.hasFeature('serial_numbers') || form.tracks_serials || form.warranty_months !== null,
+)
+/** Only sent when shown, so other business types never hit the feature check. */
+const serialFields = () =>
+  showSerials.value
+    ? {
+        tracks_serials: form.tracks_serials,
+        warranty_months: form.warranty_months ? Math.round(form.warranty_months) : null,
+      }
+    : {}
+
 const showUnitType = computed(() => auth.hasFeature('weighed_goods') || form.unit_type === 'weight')
 const router = useRouter()
 const isNew = computed(() => !props.id)
@@ -67,6 +82,8 @@ const form = reactive({
   category_id: null as string | null,
   unit_type: 'each' as UnitType,
   track_stock: true,
+  tracks_serials: false,
+  warranty_months: null as number | null,
   is_active: true,
   description: '',
   tax_rate_ids: [] as string[],
@@ -96,6 +113,8 @@ function fillForm(source: Item): void {
   form.category_id = source.category_id
   form.unit_type = source.unit_type
   form.track_stock = source.track_stock
+  form.tracks_serials = source.tracks_serials ?? false
+  form.warranty_months = source.warranty_months ?? null
   form.is_active = source.is_active
   form.description = source.description ?? ''
   form.tax_rate_ids = [...(source.tax_rate_ids ?? [])]
@@ -136,6 +155,8 @@ const createInline = [
   'name',
   'category_id',
   'unit_type',
+  'tracks_serials',
+  'warranty_months',
   'description',
   'tax_rate_ids',
   'price_cents',
@@ -169,6 +190,7 @@ async function create(): Promise<void> {
       category_id: form.category_id,
       unit_type: form.unit_type,
       track_stock: form.track_stock,
+      ...serialFields(),
       is_active: form.is_active,
       description: form.description.trim() || null,
       tax_rate_ids: form.tax_rate_ids,
@@ -194,6 +216,7 @@ async function saveDetails(): Promise<void> {
       category_id: form.category_id,
       unit_type: form.unit_type,
       track_stock: form.track_stock,
+      ...serialFields(),
       is_active: form.is_active,
       description: form.description.trim() || null,
       tax_rate_ids: form.tax_rate_ids,
@@ -596,6 +619,35 @@ const variantColumns = computed<DataTableColumns<Variant>>(() => [
                   ><NSwitch v-model:value="form.track_stock"
                 /></NFormItem>
               </NGi>
+              <template v-if="showSerials">
+                <NGi>
+                  <NFormItem
+                    label="Serial / IMEI numbers"
+                    :feedback="
+                      errors.feedback('tracks_serials') ??
+                      'Record a serial for every unit received and sold.'
+                    "
+                    :validation-status="errors.status('tracks_serials')"
+                    ><NSwitch
+                      v-model:value="form.tracks_serials"
+                      :disabled="form.unit_type === 'weight' || !form.track_stock"
+                  /></NFormItem>
+                </NGi>
+                <NGi>
+                  <NFormItem
+                    label="Warranty (months)"
+                    :feedback="errors.feedback('warranty_months') ?? 'Printed on the receipt.'"
+                    :validation-status="errors.status('warranty_months')"
+                    ><NInputNumber
+                      v-model:value="form.warranty_months"
+                      :min="1"
+                      :max="120"
+                      clearable
+                      placeholder="No warranty"
+                      style="width: 100%"
+                  /></NFormItem>
+                </NGi>
+              </template>
               <NGi>
                 <NFormItem label="Active (for sale)"
                   ><NSwitch v-model:value="form.is_active"

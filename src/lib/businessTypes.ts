@@ -17,6 +17,7 @@ export const BUSINESS_TYPE_HINTS: Record<BusinessType, string> = {
 
 export const FEATURE_LABELS: Record<FeatureKey, string> = {
   weighed_goods: 'Weighed goods and scale barcodes',
+  serial_numbers: 'Serial numbers and warranty',
 }
 
 export const businessTypeLabel = (type: BusinessType | string | null | undefined): string =>

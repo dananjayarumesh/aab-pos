@@ -12,6 +12,8 @@ export interface PickedVariant {
   sku: string
   unitType: UnitType
   costCents: number | null
+  /** Units need a serial number each. */
+  tracksSerials: boolean
 }
 
 /** Searches the catalog (name, SKU or barcode) and picks one variant. */
@@ -40,6 +42,7 @@ const search = useDebounceFn(async (query: string) => {
           sku: v.sku,
           unitType: item.unit_type,
           costCents: v.cost_cents,
+          tracksSerials: item.tracks_serials ?? false,
         })
         return { label: `${label} · ${v.sku}`, value: v.id }
       }),

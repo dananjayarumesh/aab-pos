@@ -7,6 +7,7 @@ import {
 } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useAdminStore } from '@/stores/admin'
+import type { FeatureKey } from '@/api/types'
 import type { Capability } from '@/lib/permissions'
 import { pageLoading } from '@/ui/feedback'
 
@@ -21,6 +22,8 @@ declare module 'vue-router' {
     admin?: boolean
     adminGuestOnly?: boolean
     capability?: Capability
+    /** Optional feature (business type) the page needs. */
+    feature?: FeatureKey
     /** Menu entry to highlight (e.g. the item editor highlights "Items"). */
     menu?: string
   }
@@ -109,6 +112,12 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/stock/StockEntryView.vue'),
         props: { mode: 'adjust' },
         meta: { title: 'Adjust stock', capability: 'stock.manage', menu: 'stock' },
+      },
+      {
+        path: 'stock/serials',
+        name: 'serials',
+        component: () => import('@/views/stock/SerialsView.vue'),
+        meta: { title: 'Serial numbers', capability: 'stock.view', feature: 'serial_numbers' },
       },
       {
         path: 'stock/movements',
@@ -307,6 +316,10 @@ export function createAppRouter(history: RouterHistory): Router {
     }
 
     if (to.meta.capability && !auth.can(to.meta.capability)) {
+      return { name: 'forbidden' }
+    }
+
+    if (to.meta.feature && !auth.hasFeature(to.meta.feature)) {
       return { name: 'forbidden' }
     }
 

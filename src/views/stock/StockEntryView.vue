@@ -38,6 +38,8 @@ interface Line {
   /** Adjust only: add to or remove from stock. */
   direction: 'add' | 'remove'
   unitCostCents: number | null
+  /** Serial-tracked items: one serial per line of text; the quantity is their count. */
+  serialsText: string
 }
 
 let nextKey = 1
@@ -48,6 +50,7 @@ const newLine = (): Line => ({
   quantity: null,
   direction: 'remove',
   unitCostCents: null,
+  serialsText: '',
 })
 
 const form = reactive({
@@ -59,6 +62,20 @@ const form = reactive({
 const saving = ref(false)
 const errors = useFormErrors()
 
+/** Serial errors come back per line (`lines.0.serials`) or per serial (`lines.0.serials.2`). */
+const serialFields = computed(() =>
+  form.lines.flatMap((l, i) => [
+    `lines.${i}.serials`,
+    ...serialsOf(l).map((_, j) => `lines.${i}.serials.${j}`),
+  ]),
+)
+function serialError(i: number): string | undefined {
+  const line = form.lines[i]
+  if (!line) return undefined
+  const keys = [`lines.${i}.serials`, ...serialsOf(line).map((_, j) => `lines.${i}.serials.${j}`)]
+  return keys.map((k) => errors.feedback(k)).find(Boolean) ?? undefined
+}
+
 function onPick(line: Line, variant: PickedVariant | null): void {
   line.variant = variant
   if (receiving.value && variant?.costCents != null && line.unitCostCents === null) {
@@ -66,8 +83,22 @@ function onPick(line: Line, variant: PickedVariant | null): void {
   }
 }
 
+/** Serials typed or scanned into the box, one per line (commas also separate). */
+const serialsOf = (line: Line): string[] =>
+  line.serialsText
+    .split(/[\n,]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+
+const tracksSerials = (line: Line): boolean => !!line.variant?.tracksSerials
+
 /** Quantity as sent to the API (number inputs don't round while typing). */
-const qty = (line: Line): number => roundQuantity(line.quantity ?? 0, line.variant?.unitType)
+const qty = (line: Line): number =>
+  tracksSerials(line)
+    ? serialsOf(line).length
+    : roundQuantity(line.quantity ?? 0, line.variant?.unitType)
+
+const serialsFor = (line: Line) => (tracksSerials(line) ? { serials: serialsOf(line) } : {})
 
 const ready = computed(
   () =>
@@ -88,6 +119,7 @@ async function submit(): Promise<void> {
           variant_id: l.variantId!,
           quantity: qty(l),
           unit_cost_cents: l.unitCostCents,
+          ...serialsFor(l),
         })),
       })
     } else {
@@ -99,6 +131,7 @@ async function submit(): Promise<void> {
           variant_id: l.variantId!,
           // Damage always removes stock.
           quantity_delta: form.reason === 'damage' || l.direction === 'remove' ? -qty(l) : qty(l),
+          ...serialsFor(l),
         })),
       })
     }
@@ -127,7 +160,7 @@ async function submit(): Promise<void> {
   </PageHeader>
 
   <NCard>
-    <FormErrors :messages="errors.unmatched(['store_id'])" />
+    <FormErrors :messages="errors.unmatched(['store_id', ...serialFields])" />
     <NForm @submit.prevent="submit">
       <NSpace :size="16" style="margin-bottom: 8px" :wrap="true">
         <NFormItem
@@ -159,17 +192,37 @@ async function submit(): Promise<void> {
           <NRadioButton value="remove">Remove</NRadioButton>
         </NRadioGroup>
         <NInputNumber
+          v-if="!tracksSerials(line)"
           v-model:value="line.quantity"
           :min="0"
           :placeholder="line.variant?.unitType === 'weight' ? 'kg' : 'Qty'"
           style="width: 130px"
         />
+        <span v-else class="line__count">{{ qty(line) }} unit(s)</span>
         <div v-if="receiving" style="width: 150px">
           <MoneyInput v-model="line.unitCostCents" placeholder="Unit cost" />
         </div>
         <NButton quaternary :disabled="form.lines.length === 1" @click="form.lines.splice(i, 1)"
           >Remove</NButton
         >
+        <NFormItem
+          v-if="tracksSerials(line)"
+          class="line__serials"
+          :label="
+            receiving || line.direction === 'add'
+              ? 'Serial / IMEI numbers (scan or type one per line)'
+              : 'Serial / IMEI numbers of the units taken out'
+          "
+          :feedback="serialError(i)"
+          :validation-status="serialError(i) ? 'error' : undefined"
+        >
+          <NInput
+            v-model:value="line.serialsText"
+            type="textarea"
+            :autosize="{ minRows: 2, maxRows: 8 }"
+            placeholder="e.g. 356938035643809"
+          />
+        </NFormItem>
       </div>
       <NButton dashed size="small" style="margin-bottom: 16px" @click="form.lines.push(newLine())"
         >+ Add another item</NButton
@@ -199,6 +252,13 @@ async function submit(): Promise<void> {
   align-items: center;
   gap: 12px;
   margin-bottom: 12px;
+}
+.line__count {
+  width: 130px;
+  color: #6b7280;
+}
+.line__serials {
+  flex: 1 1 100%;
 }
 .line__item {
   flex: 1 1 320px;

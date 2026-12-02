@@ -9,7 +9,7 @@ import { jsonResponse, mockApi, tenant, user } from './helpers'
 
 const future = () => new Date(Date.now() + 3_600_000).toISOString()
 
-function signIn(role: string, status = 'active'): void {
+function signIn(role: string, status = 'active', features: string[] = ['weighed_goods']): void {
   localStorage.setItem('aab_pos.bo_session', JSON.stringify({ token: 'tok', expiresAt: future() }))
   setActivePinia(createPinia())
   const auth = useAuthStore()
@@ -19,7 +19,7 @@ function signIn(role: string, status = 'active'): void {
       jsonResponse(200, {
         data: {
           user: user({ role }),
-          tenant: tenant({ status, effective_status: status }),
+          tenant: tenant({ status, effective_status: status, features }),
           stores: [],
         },
       }),
@@ -135,5 +135,15 @@ describe('router guards', () => {
     walk(routes)
     expect(new Set(names).size).toBe(names.length)
     expect(router.getRoutes().length).toBeGreaterThan(10)
+  })
+
+  it('only opens feature pages for businesses that have the feature', async () => {
+    signIn('owner', 'active', ['weighed_goods'])
+    await router.push('/stock/serials')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+
+    signIn('owner', 'active', ['serial_numbers'])
+    await router.push('/stock/serials')
+    expect(router.currentRoute.value.name).toBe('serials')
   })
 })

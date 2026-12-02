@@ -25,6 +25,7 @@ import type {
   Resource,
   Role,
   SalesSummaryRow,
+  SerialNumber,
   StockLevel,
   StockMovement,
   Store,
@@ -99,6 +100,8 @@ export interface ItemInput {
   category_id?: string | null
   unit_type?: 'each' | 'weight'
   track_stock?: boolean
+  tracks_serials?: boolean
+  warranty_months?: number | null
   description?: string | null
   is_active?: boolean
   tax_rate_ids?: string[]
@@ -280,6 +283,8 @@ export interface StockLineInput {
   quantity?: string | number
   quantity_delta?: string | number
   unit_cost_cents?: number | null
+  /** Serial-tracked items: one per unit. */
+  serials?: string[]
 }
 
 export const stockApi = {
@@ -298,6 +303,11 @@ export const stockApi = {
     variant_id: string
     low_stock_threshold: string | number | null
   }) => data(api.patch<Resource<StockLevel>>('/stock/thresholds', body)),
+}
+
+export const serialsApi = {
+  list: (query: Query) => api.get<Paginated<SerialNumber>>('/serials', { query }),
+  get: (id: string) => data(api.get<Resource<SerialNumber>>(`/serials/${id}`)),
 }
 
 // ---- Printing and labels ----

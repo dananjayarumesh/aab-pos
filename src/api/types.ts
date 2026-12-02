@@ -33,7 +33,7 @@ export interface WeightBarcodeLayout {
 }
 
 /** Keys of the API's config/features.php (only features that exist are listed). */
-export type FeatureKey = 'weighed_goods'
+export type FeatureKey = 'weighed_goods' | 'serial_numbers'
 
 export type BusinessType = 'supermarket' | 'clothing' | 'electronics' | 'general'
 
@@ -139,6 +139,9 @@ export interface Item {
   category?: Category | null
   unit_type: UnitType
   track_stock: boolean
+  /** Each unit has a serial/IMEI recorded when received and sold. */
+  tracks_serials: boolean
+  warranty_months: number | null
   image_path: string | null
   image_url: string | null
   description: string | null
@@ -346,3 +349,31 @@ export type ReportName =
   | 'shifts'
   | 'stock-valuation'
   | 'low-stock'
+
+export type SerialStatus = 'in_stock' | 'sold' | 'removed'
+
+export interface SerialNumber {
+  id: string
+  serial: string
+  status: SerialStatus
+  variant_id: string
+  item_id: string | null
+  name: string | null
+  sku: string | null
+  store?: { id: string; name: string }
+  customer?: { id: string; name: string; phone: string | null } | null
+  sale?: { id: string; receipt_no: number; store_id: string } | null
+  sold_at: string | null
+  warranty_ends_at: string | null
+  under_warranty: boolean
+  events?: {
+    event: 'received' | 'sold' | 'returned' | 'removed'
+    store: string | null
+    user: string | null
+    ref_type: string | null
+    ref_id: string | null
+    note: string | null
+    at: string
+  }[]
+  created_at: string
+}

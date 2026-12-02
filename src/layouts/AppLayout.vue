@@ -17,27 +17,29 @@ import {
 import { useMediaQuery } from '@vueuse/core'
 import {
   BarChartOutline,
+  BarcodeOutline,
   BusinessOutline,
+  CloudUploadOutline,
   CubeOutline,
   DesktopOutline,
-  LayersOutline,
-  PersonOutline,
-  PrintOutline,
-  SettingsOutline,
-  SwapVerticalOutline,
-  TicketOutline,
   FolderOpenOutline,
-  CloudUploadOutline,
+  LayersOutline,
   LogOutOutline,
   MenuOutline,
   PeopleOutline,
+  PersonOutline,
   PricetagsOutline,
+  PrintOutline,
   ReceiptOutline,
+  SettingsOutline,
   SpeedometerOutline,
   StorefrontOutline,
+  SwapVerticalOutline,
+  TicketOutline,
 } from '@vicons/ionicons5'
 import TenantStatusBanner from '@/components/TenantStatusBanner.vue'
 import { useAuthStore } from '@/stores/auth'
+import type { FeatureKey } from '@/api/types'
 import type { Capability } from '@/lib/permissions'
 import { renderIcon } from '@/ui/icons'
 
@@ -54,6 +56,7 @@ interface NavItem {
   name: string
   icon: typeof CubeOutline
   capability?: Capability
+  feature?: FeatureKey
 }
 
 interface NavGroup {
@@ -118,6 +121,13 @@ const nav: (NavItem | NavGroup)[] = [
         icon: SwapVerticalOutline,
         capability: 'stock.view',
       },
+      {
+        label: 'Serial numbers',
+        name: 'serials',
+        icon: BarcodeOutline,
+        capability: 'stock.view',
+        feature: 'serial_numbers',
+      },
     ],
   },
   { label: 'Customers', name: 'customers', icon: PeopleOutline, capability: 'customers.view' },
@@ -147,7 +157,10 @@ function toOption(item: NavItem): MenuOption {
 const menuOptions = computed<MenuOption[]>(() =>
   nav.flatMap((entry): MenuOption[] => {
     if ('children' in entry) {
-      const children = entry.children.filter((c) => !c.capability || auth.can(c.capability))
+      const children = entry.children.filter(
+        (c) =>
+          (!c.capability || auth.can(c.capability)) && (!c.feature || auth.hasFeature(c.feature)),
+      )
       return children.length
         ? [
             {
