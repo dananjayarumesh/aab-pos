@@ -48,6 +48,8 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Promotions** (`promotions` feature): Pricing → Promotions (`PromotionsView`): % off, multi-buy or buy X get Y on items and categories, with dates, weekdays, stores and an on/off switch; the report has a Promotions tab. Tills apply them (the API's engine; see `../aab-pos-api/fixtures/PROMOTIONS.md`).
 
+**Expiry dates** (`batches` feature): the item editor's "Expiry dates" switch; stock entry asks for the expiry date (and optional batch no.) of stock coming in, and offers a batch to take stock out of; Stock → Expiring (`ExpiringView`) lists batches by expiry with a write-off button, and the report has an Expiring tab.
+
 ## Naive UI pitfalls (already hit once)
 
 - **Never set `precision` on `NInputNumber`.** With `precision` it only commits its value on blur, so a button disabled until the field has a value can't be clicked straight after typing. Round in code instead (`rupeesToCents`, `percentToBps`, `roundQuantity`).

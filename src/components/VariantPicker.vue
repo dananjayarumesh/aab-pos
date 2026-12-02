@@ -14,6 +14,8 @@ export interface PickedVariant {
   costCents: number | null
   /** Units need a serial number each. */
   tracksSerials: boolean
+  /** Stock comes in batches with expiry dates. */
+  tracksExpiry: boolean
   priceCents: number
   taxRateIds: string[]
   warrantyMonths: number | null
@@ -53,6 +55,7 @@ const search = useDebounceFn(async (query: string) => {
           unitType: item.unit_type,
           costCents: v.cost_cents,
           tracksSerials: item.tracks_serials ?? false,
+          tracksExpiry: item.tracks_expiry ?? false,
           priceCents: v.price_cents,
           taxRateIds: item.tax_rate_ids ?? [],
           warrantyMonths: item.warranty_months ?? null,

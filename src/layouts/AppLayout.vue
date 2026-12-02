@@ -27,6 +27,7 @@ import {
   FolderOpenOutline,
   GiftOutline,
   GridOutline,
+  HourglassOutline,
   LayersOutline,
   LogOutOutline,
   MenuOutline,
@@ -140,6 +141,13 @@ const nav: (NavItem | NavGroup)[] = [
         name: 'stock-movements',
         icon: SwapVerticalOutline,
         capability: 'stock.view',
+      },
+      {
+        label: 'Expiring',
+        name: 'expiring',
+        icon: HourglassOutline,
+        capability: 'stock.view',
+        feature: 'batches',
       },
       {
         label: 'Serial numbers',

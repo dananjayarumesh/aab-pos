@@ -4,15 +4,18 @@ import { useRouter } from 'vue-router'
 import {
   NButton,
   NCard,
+  NDatePicker,
   NForm,
   NFormItem,
   NInput,
   NInputNumber,
   NRadioButton,
   NRadioGroup,
+  NSelect,
   NSpace,
 } from 'naive-ui'
-import { stockApi } from '@/api/endpoints'
+import { batchesApi, stockApi } from '@/api/endpoints'
+import type { StockBatch } from '@/api/types'
 import FormErrors from '@/components/FormErrors.vue'
 import MoneyInput from '@/components/MoneyInput.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -40,6 +43,12 @@ interface Line {
   unitCostCents: number | null
   /** Serial-tracked items: one serial per line of text; the quantity is their count. */
   serialsText: string
+  /** Expiry-tracked items: the stock's expiry date and batch number (stock coming in)... */
+  expiresOn: string | null
+  batchNo: string
+  /** ...or the batch it is taken out of (else the first-expiring one). */
+  batchId: string | null
+  batches: StockBatch[]
 }
 
 let nextKey = 1
@@ -51,6 +60,10 @@ const newLine = (): Line => ({
   direction: 'remove',
   unitCostCents: null,
   serialsText: '',
+  expiresOn: null,
+  batchNo: '',
+  batchId: null,
+  batches: [],
 })
 
 const form = reactive({
@@ -65,6 +78,8 @@ const errors = useFormErrors()
 /** Serial errors come back per line (`lines.0.serials`) or per serial (`lines.0.serials.2`). */
 const serialFields = computed(() =>
   form.lines.flatMap((l, i) => [
+    `lines.${i}.expires_on`,
+    `lines.${i}.batch_id`,
     `lines.${i}.serials`,
     ...serialsOf(l).map((_, j) => `lines.${i}.serials.${j}`),
   ]),
@@ -78,6 +93,13 @@ function serialError(i: number): string | undefined {
 
 function onPick(line: Line, variant: PickedVariant | null): void {
   line.variant = variant
+  line.batchId = null
+  line.batches = []
+  if (variant?.tracksExpiry && !receiving.value && form.storeId)
+    void batchesApi
+      .list({ store_id: form.storeId, variant_id: variant.id })
+      .then((b) => (line.batches = b))
+      .catch(() => {})
   if (receiving.value && variant?.costCents != null && line.unitCostCents === null) {
     line.unitCostCents = variant.costCents
   }
@@ -99,10 +121,33 @@ const qty = (line: Line): number =>
     : roundQuantity(line.quantity ?? 0, line.variant?.unitType)
 
 const serialsFor = (line: Line) => (tracksSerials(line) ? { serials: serialsOf(line) } : {})
+const tracksExpiry = (line: Line): boolean => !!line.variant?.tracksExpiry
+/** Stock coming in: a delivery, or a correction that adds. */
+const adding = (line: Line): boolean =>
+  receiving.value || (form.reason === 'correction' && line.direction === 'add')
+const expiryFor = (line: Line) =>
+  !tracksExpiry(line)
+    ? {}
+    : adding(line)
+      ? { expires_on: line.expiresOn, batch_no: line.batchNo.trim() || null }
+      : line.batchId
+        ? { batch_id: line.batchId }
+        : {}
+const batchOptions = (line: Line) => [
+  { label: 'First to expire', value: null as unknown as string },
+  ...line.batches.map((b) => ({
+    label: `${b.expires_on}${b.batch_no ? ` · ${b.batch_no}` : ''} · ${Number(b.quantity)} left${b.expired ? ' · EXPIRED' : ''}`,
+    value: b.id,
+  })),
+]
 
 const ready = computed(
   () =>
-    !!form.storeId && form.lines.length > 0 && form.lines.every((l) => l.variantId && qty(l) > 0),
+    !!form.storeId &&
+    form.lines.length > 0 &&
+    form.lines.every(
+      (l) => l.variantId && qty(l) > 0 && (!tracksExpiry(l) || !adding(l) || !!l.expiresOn),
+    ),
 )
 
 async function submit(): Promise<void> {
@@ -120,6 +165,7 @@ async function submit(): Promise<void> {
           quantity: qty(l),
           unit_cost_cents: l.unitCostCents,
           ...serialsFor(l),
+          ...expiryFor(l),
         })),
       })
     } else {
@@ -132,6 +178,7 @@ async function submit(): Promise<void> {
           // Damage always removes stock.
           quantity_delta: form.reason === 'damage' || l.direction === 'remove' ? -qty(l) : qty(l),
           ...serialsFor(l),
+          ...expiryFor(l),
         })),
       })
     }
@@ -205,6 +252,28 @@ async function submit(): Promise<void> {
         <NButton quaternary :disabled="form.lines.length === 1" @click="form.lines.splice(i, 1)"
           >Remove</NButton
         >
+        <template v-if="tracksExpiry(line)">
+          <template v-if="adding(line)">
+            <NFormItem
+              label="Expires on"
+              :feedback="errors.feedback(`lines.${i}.expires_on`)"
+              :validation-status="errors.status(`lines.${i}.expires_on`)"
+            >
+              <NDatePicker
+                v-model:formatted-value="line.expiresOn"
+                value-format="yyyy-MM-dd"
+                type="date"
+                data-test="expires-on"
+              />
+            </NFormItem>
+            <NFormItem label="Batch no. (optional)">
+              <NInput v-model:value="line.batchNo" placeholder="e.g. L2412" style="width: 150px" />
+            </NFormItem>
+          </template>
+          <NFormItem v-else label="From batch" style="min-width: 300px">
+            <NSelect v-model:value="line.batchId" :options="batchOptions(line)" />
+          </NFormItem>
+        </template>
         <NFormItem
           v-if="tracksSerials(line)"
           class="line__serials"

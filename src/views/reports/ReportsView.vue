@@ -90,6 +90,13 @@ const REPORTS: ReportInfo[] = [
     snapshot: true,
   },
   {
+    name: 'expiring',
+    label: 'Expiring',
+    description: 'Batches expired or expiring within 30 days.',
+    snapshot: true,
+    feature: 'batches',
+  },
+  {
     name: 'low-stock',
     label: 'Low stock',
     description: 'Items at or below their threshold.',

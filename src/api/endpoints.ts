@@ -40,6 +40,7 @@ import type {
   SerialNumber,
   StockLevel,
   StockMovement,
+  StockBatch,
   Store,
   TaxRate,
   Tenant,
@@ -119,6 +120,7 @@ export interface ItemInput {
   unit_type?: 'each' | 'weight'
   track_stock?: boolean
   tracks_serials?: boolean
+  tracks_expiry?: boolean
   warranty_months?: number | null
   description?: string | null
   is_active?: boolean
@@ -249,6 +251,15 @@ export const quotationsApi = {
   update: (id: string, body: QuotationInput) =>
     data(api.patch<Resource<Quotation>>(`/quotations/${id}`, body)),
   cancel: (id: string) => data(api.post<Resource<Quotation>>(`/quotations/${id}/cancel`)),
+}
+
+// ---- Expiry batches ----
+export const batchesApi = {
+  list: (query: {
+    store_id?: string | null
+    variant_id?: string | null
+    expiring_within?: number | null
+  }) => data(api.get<Resource<StockBatch[]>>('/stock/batches', { query })),
 }
 
 // ---- Promotions ----
@@ -434,6 +445,10 @@ export interface StockLineInput {
   unit_cost_cents?: number | null
   /** Serial-tracked items: one per unit. */
   serials?: string[]
+  /** Expiry-tracked items: expiry and batch no. of stock coming in, or the batch taken out of. */
+  expires_on?: string | null
+  batch_no?: string | null
+  batch_id?: string | null
 }
 
 export const stockApi = {

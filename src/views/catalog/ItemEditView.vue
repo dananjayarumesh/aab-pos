@@ -63,6 +63,9 @@ const serialFields = () =>
         warranty_months: form.warranty_months ? Math.round(form.warranty_months) : null,
       }
     : {}
+// Supermarkets: expiry dates and batches.
+const showExpiry = computed(() => auth.hasFeature('batches') || form.tracks_expiry)
+const expiryFields = () => (showExpiry.value ? { tracks_expiry: form.tracks_expiry } : {})
 
 const showUnitType = computed(() => auth.hasFeature('weighed_goods') || form.unit_type === 'weight')
 const router = useRouter()
@@ -102,6 +105,7 @@ const form = reactive({
   unit_type: 'each' as UnitType,
   track_stock: true,
   tracks_serials: false,
+  tracks_expiry: false,
   warranty_months: null as number | null,
   is_active: true,
   description: '',
@@ -134,6 +138,7 @@ function fillForm(source: Item): void {
   form.unit_type = source.unit_type
   form.track_stock = source.track_stock
   form.tracks_serials = source.tracks_serials ?? false
+  form.tracks_expiry = source.tracks_expiry ?? false
   form.warranty_months = source.warranty_months ?? null
   form.is_active = source.is_active
   form.description = source.description ?? ''
@@ -180,6 +185,7 @@ const createInline = [
   'category_id',
   'unit_type',
   'tracks_serials',
+  'tracks_expiry',
   'warranty_months',
   'description',
   'tax_rate_ids',
@@ -216,6 +222,7 @@ async function create(): Promise<void> {
       unit_type: form.unit_type,
       track_stock: form.track_stock,
       ...serialFields(),
+      ...expiryFields(),
       is_active: form.is_active,
       description: form.description.trim() || null,
       tax_rate_ids: form.tax_rate_ids,
@@ -243,6 +250,7 @@ async function saveDetails(): Promise<void> {
       unit_type: form.unit_type,
       track_stock: form.track_stock,
       ...serialFields(),
+      ...expiryFields(),
       is_active: form.is_active,
       description: form.description.trim() || null,
       tax_rate_ids: form.tax_rate_ids,
@@ -663,6 +671,22 @@ const variantColumns = computed<DataTableColumns<Variant>>(() => [
                 <NFormItem label="Track stock"
                   ><NSwitch v-model:value="form.track_stock"
                 /></NFormItem>
+              </NGi>
+              <NGi v-if="showExpiry">
+                <NFormItem
+                  label="Expiry dates"
+                  :feedback="
+                    errors.feedback('tracks_expiry') ??
+                    'Deliveries record expiry dates; tills sell the first-expiring stock first.'
+                  "
+                  :validation-status="errors.status('tracks_expiry')"
+                >
+                  <NSwitch
+                    v-model:value="form.tracks_expiry"
+                    :disabled="!form.track_stock || form.tracks_serials"
+                    data-test="tracks-expiry"
+                  />
+                </NFormItem>
               </NGi>
               <template v-if="showSerials">
                 <NGi>

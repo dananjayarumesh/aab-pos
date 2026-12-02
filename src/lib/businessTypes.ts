@@ -20,6 +20,7 @@ export const BUSINESS_TYPE_HINTS: Record<BusinessType, string> = {
 export const FEATURE_LABELS: Record<FeatureKey, string> = {
   modifiers: 'Add-ons and options on menu items',
   promotions: 'Promotions (% off, multi-buy, buy X get Y)',
+  batches: 'Expiry dates and batches',
   dine_in: 'Order types, tables and service charge',
   weighed_goods: 'Weighed goods and scale barcodes',
   serial_numbers: 'Serial numbers and warranty',

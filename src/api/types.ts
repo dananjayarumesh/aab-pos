@@ -42,6 +42,7 @@ export type FeatureKey =
   | 'modifiers'
   | 'dine_in'
   | 'promotions'
+  | 'batches'
 
 export type BusinessType = 'supermarket' | 'clothing' | 'electronics' | 'general' | 'restaurant'
 
@@ -162,6 +163,8 @@ export interface Item {
   unit_type: UnitType
   track_stock: boolean
   /** Each unit has a serial/IMEI recorded when received and sold. */
+  /** Stock received in batches with expiry dates (batches feature). */
+  tracks_expiry?: boolean
   tracks_serials: boolean
   warranty_months: number | null
   image_path: string | null
@@ -374,6 +377,7 @@ export type ReportName =
   | 'sales-by-user'
   | 'sales-by-order-type'
   | 'promotions'
+  | 'expiring'
   | 'payments'
   | 'taxes'
   | 'returns'
@@ -695,4 +699,18 @@ export interface Promotion {
   is_active: boolean
   item_ids: string[]
   category_ids: string[]
+}
+
+export interface StockBatch {
+  id: string
+  store_id: string
+  store: string | null
+  variant_id: string
+  name: string | null
+  sku: string | null
+  batch_no: string | null
+  expires_on: string
+  expired: boolean
+  quantity: string
+  received_quantity: string
 }
