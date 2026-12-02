@@ -45,6 +45,7 @@ export type FeatureKey =
   | 'batches'
   | 'exchanges'
   | 'vouchers'
+  | 'size_grid'
 
 export type BusinessType = 'supermarket' | 'clothing' | 'electronics' | 'general' | 'restaurant'
 

@@ -41,6 +41,7 @@ import type {
 import FormErrors from '@/components/FormErrors.vue'
 import MoneyInput from '@/components/MoneyInput.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import VariantStockGrid from '@/components/VariantStockGrid.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { formatMoney, formatRate } from '@/lib/money'
 import { useAuthStore } from '@/stores/auth'
@@ -863,6 +864,7 @@ const variantColumns = computed<DataTableColumns<Variant>>(() => [
       </NGi>
     </NGrid>
 
+    <VariantStockGrid v-if="!isNew && item && auth.hasFeature('size_grid')" :item="item" />
     <NCard v-if="!isNew && item" title="Variants" style="margin-top: 16px">
       <template #header-extra>
         <NSpace v-if="canManage">

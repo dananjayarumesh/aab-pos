@@ -52,6 +52,8 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Vouchers** (`vouchers` feature): `VouchersView` lists gift vouchers and store credit by state with a history drawer and cancel; Settings has the validity in months. Selling and spending happen at the tills.
 
+**Size grid** (`size_grid` feature): the item page shows `VariantStockGrid` (stock per size × colour for a store, with a Receive switch that posts one stock receipt); `lib/variantGrid.ts` matches the till's copy.
+
 ## Naive UI pitfalls (already hit once)
 
 - **Never set `precision` on `NInputNumber`.** With `precision` it only commits its value on blur, so a button disabled until the field has a value can't be clicked straight after typing. Round in code instead (`rupeesToCents`, `percentToBps`, `roundQuantity`).

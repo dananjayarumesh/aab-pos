@@ -23,6 +23,7 @@ export const FEATURE_LABELS: Record<FeatureKey, string> = {
   batches: 'Expiry dates and batches',
   exchanges: 'Exchanges at the till',
   vouchers: 'Gift vouchers and store credit',
+  size_grid: 'Size × colour grid',
   dine_in: 'Order types, tables and service charge',
   weighed_goods: 'Weighed goods and scale barcodes',
   serial_numbers: 'Serial numbers and warranty',
