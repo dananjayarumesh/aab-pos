@@ -161,6 +161,15 @@ describe('router guards', () => {
     expect(router.currentRoute.value.name).toBe('forbidden')
   })
 
+  it('opens the kitchen screen for restaurants only', async () => {
+    signIn('owner', 'active', [])
+    await router.push('/kitchen')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+    signIn('cashier', 'active', ['dine_in'])
+    await router.push('/kitchen')
+    expect(router.currentRoute.value.name).toBe('kitchen')
+  })
+
   it('lets every role book in repairs when the business has them', async () => {
     signIn('cashier', 'active', ['repairs'])
     await router.push('/repairs/new')

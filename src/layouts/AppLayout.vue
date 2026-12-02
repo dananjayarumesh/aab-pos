@@ -35,6 +35,7 @@ import {
   PricetagsOutline,
   PrintOutline,
   ReceiptOutline,
+  RestaurantOutline,
   SettingsOutline,
   SpeedometerOutline,
   StorefrontOutline,
@@ -163,6 +164,12 @@ const nav: (NavItem | NavGroup)[] = [
     icon: BusinessOutline,
     children: [
       { label: 'Stores', name: 'stores', icon: StorefrontOutline, capability: 'stores.view' },
+      {
+        label: 'Kitchen screen',
+        name: 'kitchen',
+        icon: RestaurantOutline,
+        feature: 'dine_in',
+      },
       {
         label: 'Tables',
         name: 'tables',

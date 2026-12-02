@@ -304,6 +304,13 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    // Full screen for a kitchen tablet (outside the app layout).
+    path: '/kitchen',
+    name: 'kitchen',
+    component: () => import('@/views/kitchen/KitchenView.vue'),
+    meta: { title: 'Kitchen screen', requiresAuth: true, feature: 'dine_in' },
+  },
+  {
     path: '/repairs/:id/print',
     name: 'repair-print',
     component: () => import('@/views/repairs/RepairPrintView.vue'),

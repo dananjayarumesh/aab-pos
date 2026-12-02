@@ -12,6 +12,8 @@ import {
   NGrid,
   NInput,
   NInputNumber,
+  NRadioButton,
+  NRadioGroup,
   NSelect,
   NSkeleton,
   NSpace,
@@ -20,7 +22,7 @@ import {
 } from 'naive-ui'
 import { api, listAll } from '@/api'
 import { tenantApi } from '@/api/endpoints'
-import type { TaxRate, Tenant } from '@/api/types'
+import type { KitchenMode, TaxRate, Tenant } from '@/api/types'
 import FormErrors from '@/components/FormErrors.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
@@ -56,6 +58,7 @@ const form = reactive({
   repair_terms: '',
   service_charge_percent: 0 as number | null,
   service_charge_tax_rate_ids: [] as string[],
+  kitchen_mode: 'printers' as KitchenMode,
   weight: { enabled: true, prefix: '2', item_code_digits: 6, weight_digits: 5, divisor: 1000 },
 })
 
@@ -71,6 +74,7 @@ function fill(t: Tenant): void {
   form.repair_terms = t.settings.repair_terms ?? ''
   form.service_charge_percent = (t.settings.service_charge_bps ?? 0) / 100
   form.service_charge_tax_rate_ids = [...(t.settings.service_charge_tax_rate_ids ?? [])]
+  form.kitchen_mode = t.settings.kitchen_mode ?? 'printers'
   Object.assign(form.weight, t.settings.weight_barcode)
 }
 
@@ -115,6 +119,7 @@ async function save(): Promise<void> {
           ? {
               service_charge_bps: percentToBps(form.service_charge_percent ?? 0) ?? 0,
               service_charge_tax_rate_ids: form.service_charge_tax_rate_ids,
+              kitchen_mode: form.kitchen_mode,
             }
           : {}),
         ...(repairs.value
@@ -277,6 +282,20 @@ async function save(): Promise<void> {
                 </NFormItem>
               </NGi>
             </NGrid>
+          </template>
+
+          <template v-if="dineIn">
+            <h3 class="section-title">Kitchen</h3>
+            <NFormItem
+              label="Send kitchen tickets to"
+              feedback="Printers in the kitchen and bar, the kitchen screen (Kitchen screen in the menu), or both."
+            >
+              <NRadioGroup v-model:value="form.kitchen_mode" data-test="kitchen-mode">
+                <NRadioButton value="printers">Printers</NRadioButton>
+                <NRadioButton value="screen">Kitchen screen</NRadioButton>
+                <NRadioButton value="both">Both</NRadioButton>
+              </NRadioGroup>
+            </NFormItem>
           </template>
 
           <template v-if="repairs">

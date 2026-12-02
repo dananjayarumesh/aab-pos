@@ -19,6 +19,8 @@ import type {
   LabelTemplate,
   LoginResponse,
   LowStockRow,
+  KitchenMode,
+  KitchenTicket,
   ManualDiscount,
   ModifierGroup,
   Me,
@@ -278,6 +280,16 @@ export const tablesApi = {
   remove: (id: string) => api.delete(`/tables/${id}`),
 }
 
+export const kitchenApi = {
+  tickets: (storeId: string, station: string | null) =>
+    api.get<{ data: KitchenTicket[]; meta: { stations: string[]; server_time: string } }>(
+      '/kitchen-tickets',
+      { query: { store_id: storeId, station } },
+    ),
+  setStatus: (id: string, status: KitchenTicket['status']) =>
+    data(api.patch<Resource<KitchenTicket>>(`/kitchen-tickets/${id}`, { status })),
+}
+
 // ---- Repairs ----
 export interface RepairInput {
   customer_id?: string
@@ -357,6 +369,7 @@ export interface TenantSettingsInput {
     repair_terms: string | null
     service_charge_bps: number
     service_charge_tax_rate_ids: string[]
+    kitchen_mode: KitchenMode
   }>
 }
 

@@ -79,6 +79,8 @@ export interface Tenant {
     /** Dine-in service charge (bps, 1000 = 10%) and the taxes charged on it. */
     service_charge_bps: number
     service_charge_tax_rate_ids: string[]
+    /** Where kitchen tickets go. */
+    kitchen_mode: KitchenMode
   }
   usage?: { stores: number; devices: number }
 }
@@ -647,4 +649,25 @@ export interface DiningTable {
   seats: number | null
   position: number
   is_active: boolean
+}
+
+export type KitchenMode = 'printers' | 'screen' | 'both'
+
+export interface KitchenTicket {
+  id: string
+  ticket_no: number
+  station: string
+  kind: 'order' | 'void'
+  status: 'new' | 'preparing' | 'ready' | 'done'
+  created_at: string
+  ready_at: string | null
+  content: {
+    order: string
+    order_type: string
+    table: string | null
+    covers: number | null
+    waiter: string | null
+    round: number
+    lines: { name: string; quantity: string; options: string[]; note: string | null }[]
+  }
 }
