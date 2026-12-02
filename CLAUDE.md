@@ -56,6 +56,8 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Purchasing** (core): Purchasing → Suppliers and Purchase orders (`views/purchasing`): draft, mark ordered, receive deliveries in a dialog (quantities, serials, expiry dates), close or cancel, and an A4 print page (`/purchase-orders/:id/print`). Capabilities `purchasing.view`/`purchasing.manage`; receiving also needs `stock.manage`.
 
+**Stocktakes** (core): Stock → Stocktakes (`StocktakesView`, `StocktakeView`): start for a store (optionally one category), scan codes (each scan adds 1; `lib/stocktakes.ts` matches barcode then SKU) or type counts, filter not counted / differences, then complete (optionally zeroing uncounted items) or cancel.
+
 ## Naive UI pitfalls (already hit once)
 
 - **Never set `precision` on `NInputNumber`.** With `precision` it only commits its value on blur, so a button disabled until the field has a value can't be clicked straight after typing. Round in code instead (`rupeesToCents`, `percentToBps`, `roundQuantity`).

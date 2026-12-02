@@ -313,7 +313,16 @@ export interface StockLevel {
 }
 
 export type StockReason =
-  'initial' | 'receive' | 'adjustment' | 'sale' | 'return' | 'damage' | 'correction'
+  | 'initial'
+  | 'receive'
+  | 'adjustment'
+  | 'sale'
+  | 'return'
+  | 'damage'
+  | 'correction'
+  | 'stocktake'
+  | 'transfer_out'
+  | 'transfer_in'
 
 export interface StockMovement {
   id: string
@@ -818,4 +827,35 @@ export interface PurchaseOrder {
     notes: string | null
     prepared_by: string | null
   }
+}
+
+// ---- Stocktakes ----
+export interface StocktakeLine {
+  variant_id: string
+  name: string | null
+  sku: string | null
+  barcodes: string[]
+  unit_type: 'each' | 'weight' | null
+  expected_quantity: string
+  counted_quantity: string | null
+  variance: string | null
+  variance_cents: number | null
+  adjusted_quantity: string | null
+}
+
+export interface Stocktake {
+  id: string
+  number: string
+  status: 'counting' | 'completed' | 'cancelled'
+  store_id: string
+  store_name: string | null
+  category: string | null
+  note: string | null
+  user_name: string | null
+  created_at: string
+  completed_at: string | null
+  lines_count?: number
+  counted_count?: number
+  variance_cents?: number
+  lines?: StocktakeLine[]
 }

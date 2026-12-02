@@ -26,6 +26,7 @@ import type {
   Promotion,
   PurchaseOrder,
   PurchaseOrderStatus,
+  Stocktake,
   Supplier,
   Me,
   Paginated,
@@ -304,6 +305,23 @@ export const purchaseOrdersApi = {
     data(api.post<Resource<PurchaseOrder>>(`/purchase-orders/${id}/${action}`)),
   receive: (id: string, body: { note?: string | null; lines: ReceiveLineInput[] }) =>
     data(api.post<Resource<PurchaseOrder>>(`/purchase-orders/${id}/receive`, body)),
+}
+
+// ---- Stocktakes ----
+export const stocktakesApi = {
+  list: (query: Query) => api.get<Paginated<Stocktake>>('/stocktakes', { query }),
+  get: (id: string) => data(api.get<Resource<Stocktake>>(`/stocktakes/${id}`)),
+  start: (body: { store_id: string; category_id?: string | null; note?: string | null }) =>
+    data(api.post<Resource<Stocktake>>('/stocktakes', body)),
+  count: (id: string, counts: { variant_id: string; quantity: number; add?: boolean }[]) =>
+    data(api.post<Resource<Stocktake>>(`/stocktakes/${id}/counts`, { counts })),
+  complete: (id: string, zeroUncounted: boolean) =>
+    data(
+      api.post<Resource<Stocktake>>(`/stocktakes/${id}/complete`, {
+        zero_uncounted: zeroUncounted,
+      }),
+    ),
+  cancel: (id: string) => data(api.post<Resource<Stocktake>>(`/stocktakes/${id}/cancel`)),
 }
 
 // ---- Vouchers ----

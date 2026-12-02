@@ -31,6 +31,9 @@ const REASONS: Record<
   return: { label: 'Return', type: 'info' },
   damage: { label: 'Damage', type: 'error' },
   correction: { label: 'Correction', type: 'warning' },
+  stocktake: { label: 'Stocktake', type: 'warning' },
+  transfer_out: { label: 'Transfer out', type: 'info' },
+  transfer_in: { label: 'Transfer in', type: 'success' },
 }
 
 const auth = useAuthStore()
@@ -82,8 +85,8 @@ const columns: DataTableColumns<StockMovement> = [
     render: (row) =>
       h(
         NTag,
-        { size: 'small', bordered: false, type: REASONS[row.reason].type },
-        () => REASONS[row.reason].label,
+        { size: 'small', bordered: false, type: REASONS[row.reason]?.type ?? 'default' },
+        () => REASONS[row.reason]?.label ?? row.reason,
       ),
   },
   {

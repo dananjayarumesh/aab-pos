@@ -185,6 +185,19 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Adjust stock', capability: 'stock.manage', menu: 'stock' },
       },
       {
+        path: 'stocktakes',
+        name: 'stocktakes',
+        component: () => import('@/views/stock/StocktakesView.vue'),
+        meta: { title: 'Stocktakes', capability: 'stock.view' },
+      },
+      {
+        path: 'stocktakes/:id',
+        name: 'stocktake',
+        component: () => import('@/views/stock/StocktakeView.vue'),
+        props: true,
+        meta: { title: 'Stocktake', capability: 'stock.view', menu: 'stocktakes' },
+      },
+      {
         path: 'stock/expiring',
         name: 'expiring',
         component: () => import('@/views/stock/ExpiringView.vue'),

@@ -20,6 +20,7 @@ import {
   BarcodeOutline,
   BuildOutline,
   CartOutline,
+  ClipboardOutline,
   BusinessOutline,
   CloudUploadOutline,
   CubeOutline,
@@ -160,6 +161,12 @@ const nav: (NavItem | NavGroup)[] = [
         label: 'Movements',
         name: 'stock-movements',
         icon: SwapVerticalOutline,
+        capability: 'stock.view',
+      },
+      {
+        label: 'Stocktakes',
+        name: 'stocktakes',
+        icon: ClipboardOutline,
         capability: 'stock.view',
       },
       {
