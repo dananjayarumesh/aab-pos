@@ -745,3 +745,77 @@ export interface Voucher {
     created_at: string
   }[]
 }
+
+// ---- Purchasing ----
+export interface Supplier {
+  id: string
+  name: string
+  contact_person: string | null
+  phone: string | null
+  email: string | null
+  address: string | null
+  tax_registration_no: string | null
+  notes: string | null
+  is_active: boolean
+}
+
+export type PurchaseOrderStatus =
+  'draft' | 'ordered' | 'partial' | 'received' | 'closed' | 'cancelled'
+
+export interface PurchaseOrderLine {
+  id: string
+  variant_id: string
+  name: string | null
+  sku: string | null
+  tracks_serials: boolean
+  tracks_expiry: boolean
+  unit_type: 'each' | 'weight' | null
+  quantity: string
+  received_quantity: string
+  outstanding: string
+  unit_cost_cents: number
+  line_total_cents: number
+}
+
+export interface PurchaseOrder {
+  id: string
+  po_no: number
+  number: string
+  status: PurchaseOrderStatus
+  supplier: { id: string; name: string } | null
+  store_id: string
+  store_name: string | null
+  expected_on: string | null
+  total_cents: number
+  ordered_at: string | null
+  created_at: string
+  notes?: string | null
+  user_name?: string | null
+  lines?: PurchaseOrderLine[]
+  document?: {
+    business_name: string
+    vat_registration_no: string | null
+    number: string
+    date: string
+    expected_on: string | null
+    deliver_to: { name: string; address: string | null; phone: string | null }
+    supplier: {
+      name: string
+      contact_person: string | null
+      phone: string | null
+      email: string | null
+      address: string | null
+      tax_registration_no: string | null
+    } | null
+    lines: {
+      name: string | null
+      sku: string | null
+      quantity: string
+      unit_cost_cents: number
+      line_total_cents: number
+    }[]
+    total_cents: number
+    notes: string | null
+    prepared_by: string | null
+  }
+}

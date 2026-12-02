@@ -24,6 +24,9 @@ import type {
   ManualDiscount,
   ModifierGroup,
   Promotion,
+  PurchaseOrder,
+  PurchaseOrderStatus,
+  Supplier,
   Me,
   Paginated,
   PairingCode,
@@ -262,6 +265,45 @@ export const batchesApi = {
     variant_id?: string | null
     expiring_within?: number | null
   }) => data(api.get<Resource<StockBatch[]>>('/stock/batches', { query })),
+}
+
+// ---- Purchasing ----
+export type SupplierInput = Omit<Supplier, 'id'>
+export const suppliersApi = {
+  list: (query: Query) => api.get<Paginated<Supplier>>('/suppliers', { query }),
+  create: (body: SupplierInput) => data(api.post<Resource<Supplier>>('/suppliers', body)),
+  update: (id: string, body: Partial<SupplierInput>) =>
+    data(api.patch<Resource<Supplier>>(`/suppliers/${id}`, body)),
+  remove: (id: string) => api.delete(`/suppliers/${id}`),
+}
+
+export interface PurchaseOrderInput {
+  supplier_id: string
+  store_id?: string
+  expected_on?: string | null
+  notes?: string | null
+  lines: { variant_id: string; quantity: number; unit_cost_cents?: number | null }[]
+}
+export interface ReceiveLineInput {
+  line_id: string
+  quantity: number
+  unit_cost_cents?: number | null
+  serials?: string[]
+  expires_on?: string | null
+  batch_no?: string | null
+}
+export const purchaseOrdersApi = {
+  list: (query: Query & { status?: PurchaseOrderStatus | 'open' | null }) =>
+    api.get<Paginated<PurchaseOrder>>('/purchase-orders', { query }),
+  get: (id: string) => data(api.get<Resource<PurchaseOrder>>(`/purchase-orders/${id}`)),
+  create: (body: PurchaseOrderInput) =>
+    data(api.post<Resource<PurchaseOrder>>('/purchase-orders', body)),
+  update: (id: string, body: PurchaseOrderInput) =>
+    data(api.patch<Resource<PurchaseOrder>>(`/purchase-orders/${id}`, body)),
+  act: (id: string, action: 'order' | 'close' | 'cancel') =>
+    data(api.post<Resource<PurchaseOrder>>(`/purchase-orders/${id}/${action}`)),
+  receive: (id: string, body: { note?: string | null; lines: ReceiveLineInput[] }) =>
+    data(api.post<Resource<PurchaseOrder>>(`/purchase-orders/${id}/receive`, body)),
 }
 
 // ---- Vouchers ----

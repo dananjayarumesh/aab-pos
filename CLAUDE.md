@@ -54,6 +54,8 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Size grid** (`size_grid` feature): the item page shows `VariantStockGrid` (stock per size × colour for a store, with a Receive switch that posts one stock receipt); `lib/variantGrid.ts` matches the till's copy.
 
+**Purchasing** (core): Purchasing → Suppliers and Purchase orders (`views/purchasing`): draft, mark ordered, receive deliveries in a dialog (quantities, serials, expiry dates), close or cancel, and an A4 print page (`/purchase-orders/:id/print`). Capabilities `purchasing.view`/`purchasing.manage`; receiving also needs `stock.manage`.
+
 ## Naive UI pitfalls (already hit once)
 
 - **Never set `precision` on `NInputNumber`.** With `precision` it only commits its value on blur, so a button disabled until the field has a value can't be clicked straight after typing. Round in code instead (`rupeesToCents`, `percentToBps`, `roundQuantity`).

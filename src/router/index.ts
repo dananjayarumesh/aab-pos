@@ -197,6 +197,35 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Serial numbers', capability: 'stock.view', feature: 'serial_numbers' },
       },
       {
+        path: 'suppliers',
+        name: 'suppliers',
+        component: () => import('@/views/purchasing/SuppliersView.vue'),
+        meta: { title: 'Suppliers', capability: 'purchasing.view' },
+      },
+      {
+        path: 'purchase-orders',
+        name: 'purchase-orders',
+        component: () => import('@/views/purchasing/PurchaseOrdersView.vue'),
+        meta: { title: 'Purchase orders', capability: 'purchasing.view' },
+      },
+      {
+        path: 'purchase-orders/new',
+        name: 'purchase-order-create',
+        component: () => import('@/views/purchasing/PurchaseOrderEditView.vue'),
+        meta: {
+          title: 'New purchase order',
+          capability: 'purchasing.manage',
+          menu: 'purchase-orders',
+        },
+      },
+      {
+        path: 'purchase-orders/:id',
+        name: 'purchase-order-edit',
+        component: () => import('@/views/purchasing/PurchaseOrderEditView.vue'),
+        props: true,
+        meta: { title: 'Purchase order', capability: 'purchasing.view', menu: 'purchase-orders' },
+      },
+      {
         path: 'stock/movements',
         name: 'stock-movements',
         component: () => import('@/views/stock/StockMovementsView.vue'),
@@ -327,6 +356,13 @@ export const routes: RouteRecordRaw[] = [
     name: 'kitchen',
     component: () => import('@/views/kitchen/KitchenView.vue'),
     meta: { title: 'Kitchen screen', requiresAuth: true, feature: 'dine_in' },
+  },
+  {
+    path: '/purchase-orders/:id/print',
+    name: 'purchase-order-print',
+    component: () => import('@/views/purchasing/PurchaseOrderPrintView.vue'),
+    props: true,
+    meta: { title: 'Purchase order', requiresAuth: true, capability: 'purchasing.view' },
   },
   {
     path: '/repairs/:id/print',

@@ -19,6 +19,7 @@ import {
   BarChartOutline,
   BarcodeOutline,
   BuildOutline,
+  CartOutline,
   BusinessOutline,
   CloudUploadOutline,
   CubeOutline,
@@ -127,6 +128,25 @@ const nav: (NavItem | NavGroup)[] = [
         icon: GiftOutline,
         capability: 'catalog.view',
         feature: 'promotions',
+      },
+    ],
+  },
+  {
+    label: 'Purchasing',
+    key: 'purchasing',
+    icon: CartOutline,
+    children: [
+      {
+        label: 'Purchase orders',
+        name: 'purchase-orders',
+        icon: DocumentTextOutline,
+        capability: 'purchasing.view',
+      },
+      {
+        label: 'Suppliers',
+        name: 'suppliers',
+        icon: BusinessOutline,
+        capability: 'purchasing.view',
       },
     ],
   },
@@ -243,7 +263,7 @@ const menuOptions = computed<MenuOption[]>(() =>
 
 /** Highlight the menu entry for the current section (e.g. item edit → Items). */
 const activeKey = computed(() => (route.meta.menu as string | undefined) ?? (route.name as string))
-const expandedKeys = ref(['catalog', 'pricing', 'stock-group', 'business'])
+const expandedKeys = ref(['catalog', 'pricing', 'purchasing', 'stock-group', 'business'])
 
 const initials = computed(() =>
   (auth.user?.name ?? '?')
