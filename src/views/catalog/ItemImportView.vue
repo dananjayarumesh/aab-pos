@@ -28,6 +28,28 @@ import { useAuthStore } from '@/stores/auth'
 import { notifyError } from '@/ui/feedback'
 
 const auth = useAuthStore()
+
+/** Extra columns for this business's features (the API only exports and templates these). */
+const featureColumns = computed(() =>
+  [
+    auth.hasFeature('serial_numbers') && {
+      name: 'serial_numbers',
+      help: 'yes/no — each unit has a serial / IMEI number',
+    },
+    auth.hasFeature('serial_numbers') && {
+      name: 'warranty_months',
+      help: 'Warranty in months, e.g. 12',
+    },
+    auth.hasFeature('batches') && {
+      name: 'expiry_dates',
+      help: 'yes/no — stock is received with expiry dates',
+    },
+    auth.hasFeature('modifiers') && {
+      name: 'add_ons',
+      help: 'Add-on group names separated by |, e.g. Spice level|Extras',
+    },
+  ].filter((c): c is { name: string; help: string } => !!c),
+)
 const canImport = computed(() => auth.can('catalog.manage'))
 
 const files = ref<UploadFileInfo[]>([])
@@ -175,6 +197,14 @@ async function download(kind: 'export' | 'template'): Promise<void> {
           <NButton block @click="download('template')">Download template</NButton>
           <NButton block @click="download('export')">Export all items</NButton>
         </div>
+        <template v-if="featureColumns.length">
+          <p class="muted">Extra columns for your business (optional):</p>
+          <ul class="cols" data-test="feature-columns">
+            <li v-for="c in featureColumns" :key="c.name">
+              <code>{{ c.name }}</code> — {{ c.help }}
+            </li>
+          </ul>
+        </template>
       </NCard>
     </NGi>
   </NGrid>
@@ -184,5 +214,11 @@ async function download(kind: 'export' | 'template'): Promise<void> {
 .downloads {
   display: grid;
   gap: 8px;
+}
+.cols {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.7;
 }
 </style>
