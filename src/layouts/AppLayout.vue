@@ -28,6 +28,7 @@ import {
   LayersOutline,
   LogOutOutline,
   MenuOutline,
+  OptionsOutline,
   PeopleOutline,
   PersonOutline,
   PricetagsOutline,
@@ -81,6 +82,13 @@ const nav: (NavItem | NavGroup)[] = [
         name: 'categories',
         icon: FolderOpenOutline,
         capability: 'catalog.view',
+      },
+      {
+        label: 'Add-ons',
+        name: 'modifier-groups',
+        icon: OptionsOutline,
+        capability: 'catalog.view',
+        feature: 'modifiers',
       },
       {
         label: 'Import / export',

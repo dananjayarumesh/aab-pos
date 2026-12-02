@@ -12,18 +12,21 @@ import {
   NGrid,
   NInput,
   NInputNumber,
+  NSelect,
   NSkeleton,
   NSpace,
   NSwitch,
   NTag,
 } from 'naive-ui'
+import { api, listAll } from '@/api'
 import { tenantApi } from '@/api/endpoints'
-import type { Tenant } from '@/api/types'
+import type { TaxRate, Tenant } from '@/api/types'
 import FormErrors from '@/components/FormErrors.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { businessTypeLabel } from '@/lib/businessTypes'
 import { formatDate } from '@/lib/dates'
+import { formatRate, percentToBps } from '@/lib/money'
 import { useAuthStore } from '@/stores/auth'
 import { notifyError, notifySuccess } from '@/ui/feedback'
 
@@ -32,6 +35,11 @@ const canManage = computed(() => auth.can('tenant.manage'))
 const weighedGoods = computed(() => auth.hasFeature('weighed_goods'))
 const quotations = computed(() => auth.hasFeature('quotations'))
 const repairs = computed(() => auth.hasFeature('repairs'))
+const dineIn = computed(() => auth.hasFeature('dine_in'))
+const taxRates = ref<TaxRate[]>([])
+const taxOptions = computed(() =>
+  taxRates.value.map((t) => ({ label: `${t.name} ${formatRate(t.rate_bps)}`, value: t.id })),
+)
 const tenant = ref<Tenant | null>(null)
 const saving = ref(false)
 const errors = useFormErrors()
@@ -46,6 +54,8 @@ const form = reactive({
   quotation_terms: '',
   repair_warranty_days: 30 as number | null,
   repair_terms: '',
+  service_charge_percent: 0 as number | null,
+  service_charge_tax_rate_ids: [] as string[],
   weight: { enabled: true, prefix: '2', item_code_digits: 6, weight_digits: 5, divisor: 1000 },
 })
 
@@ -59,6 +69,8 @@ function fill(t: Tenant): void {
   form.quotation_terms = t.settings.quotation_terms ?? ''
   form.repair_warranty_days = t.settings.repair_warranty_days ?? 30
   form.repair_terms = t.settings.repair_terms ?? ''
+  form.service_charge_percent = (t.settings.service_charge_bps ?? 0) / 100
+  form.service_charge_tax_rate_ids = [...(t.settings.service_charge_tax_rate_ids ?? [])]
   Object.assign(form.weight, t.settings.weight_barcode)
 }
 
@@ -66,6 +78,7 @@ onMounted(async () => {
   try {
     tenant.value = await tenantApi.get()
     fill(tenant.value)
+    if (dineIn.value) taxRates.value = await listAll<TaxRate>(api, '/tax-rates')
   } catch (e) {
     notifyError(e)
   }
@@ -96,6 +109,12 @@ async function save(): Promise<void> {
           ? {
               quotation_validity_days: Math.round(form.quotation_validity_days ?? 7),
               quotation_terms: form.quotation_terms.trim() || null,
+            }
+          : {}),
+        ...(dineIn.value
+          ? {
+              service_charge_bps: percentToBps(form.service_charge_percent ?? 0) ?? 0,
+              service_charge_tax_rate_ids: form.service_charge_tax_rate_ids,
             }
           : {}),
         ...(repairs.value
@@ -134,6 +153,8 @@ async function save(): Promise<void> {
               'settings.quotation_terms',
               'settings.repair_warranty_days',
               'settings.repair_terms',
+              'settings.service_charge_bps',
+              'settings.service_charge_tax_rate_ids',
             ])
           "
         />
@@ -214,6 +235,48 @@ async function save(): Promise<void> {
                 :maxlength="2000"
               />
             </NFormItem>
+          </template>
+
+          <template v-if="dineIn">
+            <h3 class="section-title">Service charge (dine-in)</h3>
+            <NGrid cols="1 m:2" responsive="screen" :x-gap="12">
+              <NGi>
+                <NFormItem
+                  label="Service charge %"
+                  :feedback="
+                    errors.feedback('settings.service_charge_bps') ??
+                    'Added to dine-in bills on the amount before tax. 0 for none.'
+                  "
+                  :validation-status="errors.status('settings.service_charge_bps')"
+                >
+                  <NInputNumber
+                    v-model:value="form.service_charge_percent"
+                    :min="0"
+                    :max="30"
+                    :step="0.5"
+                    data-test="service-charge"
+                  >
+                    <template #suffix>%</template>
+                  </NInputNumber>
+                </NFormItem>
+              </NGi>
+              <NGi>
+                <NFormItem
+                  label="Taxes on the service charge"
+                  :feedback="
+                    errors.feedback('settings.service_charge_tax_rate_ids') ??
+                    'VAT is charged on service charge in Sri Lanka.'
+                  "
+                >
+                  <NSelect
+                    v-model:value="form.service_charge_tax_rate_ids"
+                    :options="taxOptions"
+                    multiple
+                    placeholder="No tax"
+                  />
+                </NFormItem>
+              </NGi>
+            </NGrid>
           </template>
 
           <template v-if="repairs">

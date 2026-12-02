@@ -20,6 +20,7 @@
     "totals": {
      "subtotal_cents": 11800,
      "discount_cents": 0,
+     "service_charge_cents": 0,
      "tax_cents": 1800,
      "total_cents": 11800,
      "rounding_cents": 0,
@@ -35,7 +36,8 @@
        1800
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -57,6 +59,7 @@
     "totals": {
      "subtotal_cents": 10050,
      "discount_cents": 0,
+     "service_charge_cents": 0,
      "tax_cents": 1809,
      "total_cents": 11859,
      "rounding_cents": 41,
@@ -72,7 +75,8 @@
        1809
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -94,6 +98,7 @@
     "totals": {
      "subtotal_cents": 55575,
      "discount_cents": 0,
+     "service_charge_cents": 0,
      "tax_cents": 8478,
      "total_cents": 55575,
      "rounding_cents": 25,
@@ -109,7 +114,8 @@
        8478
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -149,6 +155,7 @@
     "totals": {
      "subtotal_cents": 8499,
      "discount_cents": 1250,
+     "service_charge_cents": 0,
      "tax_cents": 1131,
      "total_cents": 7417,
      "rounding_cents": 0,
@@ -173,7 +180,8 @@
        168
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -199,6 +207,7 @@
     "totals": {
      "subtotal_cents": 300,
      "discount_cents": 300,
+     "service_charge_cents": 0,
      "tax_cents": 0,
      "total_cents": 0,
      "rounding_cents": 0,
@@ -214,7 +223,8 @@
        0
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -245,6 +255,7 @@
     "totals": {
      "subtotal_cents": 2473,
      "discount_cents": 2473,
+     "service_charge_cents": 0,
      "tax_cents": 0,
      "total_cents": 0,
      "rounding_cents": 0,
@@ -267,7 +278,8 @@
       "line_total_cents": 0,
       "taxes_cents": []
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -298,6 +310,7 @@
     "totals": {
      "subtotal_cents": 300,
      "discount_cents": 100,
+     "service_charge_cents": 0,
      "tax_cents": 0,
      "total_cents": 200,
      "rounding_cents": 0,
@@ -325,7 +338,8 @@
       "line_total_cents": 67,
       "taxes_cents": []
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -351,6 +365,7 @@
     "totals": {
      "subtotal_cents": 102500,
      "discount_cents": 0,
+     "service_charge_cents": 0,
      "tax_cents": 20500,
      "total_cents": 120500,
      "rounding_cents": 0,
@@ -367,7 +382,8 @@
        18000
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -393,6 +409,7 @@
     "totals": {
      "subtotal_cents": 12050,
      "discount_cents": 0,
+     "service_charge_cents": 0,
      "tax_cents": 2050,
      "total_cents": 12050,
      "rounding_cents": 0,
@@ -409,7 +426,8 @@
        1800
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -426,6 +444,7 @@
     "totals": {
      "subtotal_cents": 150,
      "discount_cents": 0,
+     "service_charge_cents": 0,
      "tax_cents": 0,
      "total_cents": 150,
      "rounding_cents": 50,
@@ -439,7 +458,327 @@
       "line_total_cents": 150,
       "taxes_cents": []
      }
+    ],
+    "service_charge": null
+   }
+  },
+  {
+   "name": "dine-in: VAT-exclusive menu, 10% service charge with VAT",
+   "has_cash": false,
+   "service_charge": {
+    "rate_bps": 1000,
+    "taxes": [
+     {
+      "rate_bps": 1800
+     }
     ]
+   },
+   "lines": [
+    {
+     "unit_price_cents": 125000,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 45000,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 295000,
+     "discount_cents": 0,
+     "service_charge_cents": 29500,
+     "tax_cents": 58410,
+     "total_cents": 382910,
+     "rounding_cents": 0,
+     "amount_due_cents": 382910
+    },
+    "lines": [
+     {
+      "gross_cents": 250000,
+      "discount_cents": 0,
+      "tax_cents": 45000,
+      "line_total_cents": 295000,
+      "taxes_cents": [
+       45000
+      ]
+     },
+     {
+      "gross_cents": 45000,
+      "discount_cents": 0,
+      "tax_cents": 8100,
+      "line_total_cents": 53100,
+      "taxes_cents": [
+       8100
+      ]
+     }
+    ],
+    "service_charge": {
+     "service_charge_cents": 29500,
+     "taxes_cents": [
+      5310
+     ],
+     "total_cents": 34810
+    }
+   }
+  },
+  {
+   "name": "dine-in: VAT-inclusive menu, service charge on the pre-tax amount",
+   "has_cash": true,
+   "service_charge": {
+    "rate_bps": 1000,
+    "taxes": [
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
+   "lines": [
+    {
+     "unit_price_cents": 118000,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 35050,
+     "quantity": "3.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 223150,
+     "discount_cents": 0,
+     "service_charge_cents": 18911,
+     "tax_cents": 37444,
+     "total_cents": 245465,
+     "rounding_cents": 35,
+     "amount_due_cents": 245500
+    },
+    "lines": [
+     {
+      "gross_cents": 118000,
+      "discount_cents": 0,
+      "tax_cents": 18000,
+      "line_total_cents": 118000,
+      "taxes_cents": [
+       18000
+      ]
+     },
+     {
+      "gross_cents": 105150,
+      "discount_cents": 0,
+      "tax_cents": 16040,
+      "line_total_cents": 105150,
+      "taxes_cents": [
+       16040
+      ]
+     }
+    ],
+    "service_charge": {
+     "service_charge_cents": 18911,
+     "taxes_cents": [
+      3404
+     ],
+     "total_cents": 22315
+    }
+   }
+  },
+  {
+   "name": "dine-in: discounts reduce the service charge, cash rounding last",
+   "has_cash": true,
+   "cart_discount": {
+    "type": "percent",
+    "value": 1000
+   },
+   "service_charge": {
+    "rate_bps": 1000,
+    "taxes": [
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
+   "lines": [
+    {
+     "unit_price_cents": 99900,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ],
+     "discount": {
+      "type": "fixed",
+      "value": 5000
+     }
+    },
+    {
+     "unit_price_cents": 1250,
+     "quantity": "4.000",
+     "taxes": []
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 104900,
+     "discount_cents": 14990,
+     "service_charge_cents": 8991,
+     "tax_cents": 16992,
+     "total_cents": 115893,
+     "rounding_cents": 7,
+     "amount_due_cents": 115900
+    },
+    "lines": [
+     {
+      "gross_cents": 99900,
+      "discount_cents": 14490,
+      "tax_cents": 15374,
+      "line_total_cents": 100784,
+      "taxes_cents": [
+       15374
+      ]
+     },
+     {
+      "gross_cents": 5000,
+      "discount_cents": 500,
+      "tax_cents": 0,
+      "line_total_cents": 4500,
+      "taxes_cents": []
+     }
+    ],
+    "service_charge": {
+     "service_charge_cents": 8991,
+     "taxes_cents": [
+      1618
+     ],
+     "total_cents": 10609
+    }
+   }
+  },
+  {
+   "name": "dine-in: service charge without tax",
+   "has_cash": false,
+   "service_charge": {
+    "rate_bps": 1000,
+    "taxes": []
+   },
+   "lines": [
+    {
+     "unit_price_cents": 33333,
+     "quantity": "1.000",
+     "taxes": []
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 33333,
+     "discount_cents": 0,
+     "service_charge_cents": 3333,
+     "tax_cents": 0,
+     "total_cents": 36666,
+     "rounding_cents": 0,
+     "amount_due_cents": 36666
+    },
+    "lines": [
+     {
+      "gross_cents": 33333,
+      "discount_cents": 0,
+      "tax_cents": 0,
+      "line_total_cents": 33333,
+      "taxes_cents": []
+     }
+    ],
+    "service_charge": {
+     "service_charge_cents": 3333,
+     "taxes_cents": [],
+     "total_cents": 3333
+    }
+   }
+  },
+  {
+   "name": "dine-in: service charge with two taxes",
+   "has_cash": false,
+   "service_charge": {
+    "rate_bps": 1250,
+    "taxes": [
+     {
+      "rate_bps": 250
+     },
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
+   "lines": [
+    {
+     "unit_price_cents": 51250,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 102500,
+     "discount_cents": 0,
+     "service_charge_cents": 12500,
+     "tax_cents": 23063,
+     "total_cents": 135563,
+     "rounding_cents": 0,
+     "amount_due_cents": 135563
+    },
+    "lines": [
+     {
+      "gross_cents": 102500,
+      "discount_cents": 0,
+      "tax_cents": 20500,
+      "line_total_cents": 120500,
+      "taxes_cents": [
+       2500,
+       18000
+      ]
+     }
+    ],
+    "service_charge": {
+     "service_charge_cents": 12500,
+     "taxes_cents": [
+      313,
+      2250
+     ],
+     "total_cents": 15063
+    }
    }
   },
   {
@@ -474,6 +813,7 @@
     "totals": {
      "subtotal_cents": 62774,
      "discount_cents": 6277,
+     "service_charge_cents": 0,
      "tax_cents": 9695,
      "total_cents": 57679,
      "rounding_cents": 21,
@@ -497,7 +837,8 @@
        1182
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -563,14 +904,23 @@
      ]
     }
    ],
+   "service_charge": {
+    "rate_bps": 500,
+    "taxes": [
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 10532536,
      "discount_cents": 2369237,
-     "tax_cents": 1207498,
-     "total_cents": 8179584,
-     "rounding_cents": 16,
-     "amount_due_cents": 8179600
+     "service_charge_cents": 348604,
+     "tax_cents": 1270247,
+     "total_cents": 8590937,
+     "rounding_cents": -37,
+     "amount_due_cents": 8590900
     },
     "lines": [
      {
@@ -619,7 +969,14 @@
        9050
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 348604,
+     "taxes_cents": [
+      62749
+     ],
+     "total_cents": 411353
+    }
    }
   },
   {
@@ -669,6 +1026,17 @@
      ]
     }
    ],
+   "service_charge": {
+    "rate_bps": 500,
+    "taxes": [
+     {
+      "rate_bps": 250
+     },
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
    "cart_discount": {
     "type": "percent",
     "value": 500
@@ -677,10 +1045,11 @@
     "totals": {
      "subtotal_cents": 538214,
      "discount_cents": 27134,
-     "tax_cents": 87043,
-     "total_cents": 511693,
-     "rounding_cents": 7,
-     "amount_due_cents": 511700
+     "service_charge_cents": 21233,
+     "tax_cents": 91396,
+     "total_cents": 537279,
+     "rounding_cents": 21,
+     "amount_due_cents": 537300
     },
     "lines": [
      {
@@ -712,7 +1081,15 @@
        538
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 21233,
+     "taxes_cents": [
+      531,
+      3822
+     ],
+     "total_cents": 25586
+    }
    }
   },
   {
@@ -733,6 +1110,7 @@
     "totals": {
      "subtotal_cents": 1045032,
      "discount_cents": 104503,
+     "service_charge_cents": 0,
      "tax_cents": 0,
      "total_cents": 940529,
      "rounding_cents": 0,
@@ -746,7 +1124,8 @@
       "line_total_cents": 940529,
       "taxes_cents": []
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -829,14 +1208,26 @@
      }
     }
    ],
+   "service_charge": {
+    "rate_bps": 500,
+    "taxes": [
+     {
+      "rate_bps": 250
+     },
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 9563445,
      "discount_cents": 2380,
-     "tax_cents": 1621029,
-     "total_cents": 9739696,
-     "rounding_cents": 4,
-     "amount_due_cents": 9739700
+     "service_charge_cents": 405933,
+     "tax_cents": 1704245,
+     "total_cents": 10228845,
+     "rounding_cents": -45,
+     "amount_due_cents": 10228800
     },
     "lines": [
      {
@@ -894,7 +1285,15 @@
        18125
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 405933,
+     "taxes_cents": [
+      10148,
+      73068
+     ],
+     "total_cents": 489149
+    }
    }
   },
   {
@@ -930,6 +1329,7 @@
     "totals": {
      "subtotal_cents": 597690,
      "discount_cents": 0,
+     "service_charge_cents": 0,
      "tax_cents": 94275,
      "total_cents": 605674,
      "rounding_cents": 26,
@@ -955,7 +1355,8 @@
        7984
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -1033,6 +1434,7 @@
     "totals": {
      "subtotal_cents": 12305463,
      "discount_cents": 7660,
+     "service_charge_cents": 0,
      "tax_cents": 2176859,
      "total_cents": 13866740,
      "rounding_cents": 0,
@@ -1087,7 +1489,8 @@
        1558680
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -1137,6 +1540,7 @@
     "totals": {
      "subtotal_cents": 9102031,
      "discount_cents": 34051,
+     "service_charge_cents": 0,
      "tax_cents": 1182780,
      "total_cents": 9067980,
      "rounding_cents": 0,
@@ -1170,7 +1574,8 @@
        1180730
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -1192,6 +1597,7 @@
     "totals": {
      "subtotal_cents": 67,
      "discount_cents": 0,
+     "service_charge_cents": 0,
      "tax_cents": 12,
      "total_cents": 79,
      "rounding_cents": 0,
@@ -1207,7 +1613,8 @@
        12
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -1295,6 +1702,7 @@
     "totals": {
      "subtotal_cents": 47552047,
      "discount_cents": 5502,
+     "service_charge_cents": 0,
      "tax_cents": 6688730,
      "total_cents": 47607379,
      "rounding_cents": 21,
@@ -1357,7 +1765,8 @@
        714
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -1441,6 +1850,7 @@
     "totals": {
      "subtotal_cents": 35722499,
      "discount_cents": 202,
+     "service_charge_cents": 0,
      "tax_cents": 5734841,
      "total_cents": 39627472,
      "rounding_cents": 28,
@@ -1503,7 +1913,8 @@
        1411395
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -1543,6 +1954,7 @@
     "totals": {
      "subtotal_cents": 4809811,
      "discount_cents": 185701,
+     "service_charge_cents": 0,
      "tax_cents": 767408,
      "total_cents": 4624110,
      "rounding_cents": -10,
@@ -1568,7 +1980,8 @@
        167154
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -1604,6 +2017,7 @@
     "totals": {
      "subtotal_cents": 23410,
      "discount_cents": 274,
+     "service_charge_cents": 0,
      "tax_cents": 3060,
      "total_cents": 23136,
      "rounding_cents": 0,
@@ -1628,7 +2042,8 @@
        2767
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -1702,6 +2117,7 @@
     "totals": {
      "subtotal_cents": 42487999,
      "discount_cents": 1860866,
+     "service_charge_cents": 0,
      "tax_cents": 5902013,
      "total_cents": 42281969,
      "rounding_cents": 31,
@@ -1755,7 +2171,8 @@
        6237
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -1785,6 +2202,7 @@
     "totals": {
      "subtotal_cents": 22682,
      "discount_cents": 3402,
+     "service_charge_cents": 0,
      "tax_cents": 3349,
      "total_cents": 19688,
      "rounding_cents": 12,
@@ -1801,7 +2219,8 @@
        408
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -1861,14 +2280,23 @@
      ]
     }
    ],
+   "service_charge": {
+    "rate_bps": 1250,
+    "taxes": [
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 2812869,
      "discount_cents": 303,
-     "tax_cents": 478346,
-     "total_cents": 2867125,
+     "service_charge_cents": 298597,
+     "tax_cents": 532093,
+     "total_cents": 3219469,
      "rounding_cents": 0,
-     "amount_due_cents": 2867125
+     "amount_due_cents": 3219469
     },
     "lines": [
      {
@@ -1909,7 +2337,14 @@
        53288
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 298597,
+     "taxes_cents": [
+      53747
+     ],
+     "total_cents": 352344
+    }
    }
   },
   {
@@ -1969,6 +2404,10 @@
      ]
     }
    ],
+   "service_charge": {
+    "rate_bps": 1000,
+    "taxes": []
+   },
    "cart_discount": {
     "type": "percent",
     "value": 1500
@@ -1977,10 +2416,11 @@
     "totals": {
      "subtotal_cents": 17996348,
      "discount_cents": 2699452,
+     "service_charge_cents": 1326704,
      "tax_cents": 2168739,
-     "total_cents": 15435774,
-     "rounding_cents": 26,
-     "amount_due_cents": 15435800
+     "total_cents": 16762478,
+     "rounding_cents": 22,
+     "amount_due_cents": 16762500
     },
     "lines": [
      {
@@ -2027,7 +2467,12 @@
        91144
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 1326704,
+     "taxes_cents": [],
+     "total_cents": 1326704
+    }
    }
   },
   {
@@ -2063,6 +2508,7 @@
     "totals": {
      "subtotal_cents": 457852,
      "discount_cents": 0,
+     "service_charge_cents": 0,
      "tax_cents": 24895,
      "total_cents": 482747,
      "rounding_cents": -47,
@@ -2093,7 +2539,8 @@
        21859
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -2180,6 +2627,7 @@
     "totals": {
      "subtotal_cents": 10914950,
      "discount_cents": 870,
+     "service_charge_cents": 0,
      "tax_cents": 1841224,
      "total_cents": 11105953,
      "rounding_cents": 47,
@@ -2242,7 +2690,8 @@
        232
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -2283,14 +2732,26 @@
      "taxes": []
     }
    ],
+   "service_charge": {
+    "rate_bps": 1000,
+    "taxes": [
+     {
+      "rate_bps": 250
+     },
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 3263867,
      "discount_cents": 1087706,
-     "tax_cents": 331918,
-     "total_cents": 2176164,
-     "rounding_cents": 36,
-     "amount_due_cents": 2176200
+     "service_charge_cents": 184425,
+     "tax_cents": 369726,
+     "total_cents": 2398397,
+     "rounding_cents": 3,
+     "amount_due_cents": 2398400
     },
     "lines": [
      {
@@ -2319,7 +2780,15 @@
       "line_total_cents": 269,
       "taxes_cents": []
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 184425,
+     "taxes_cents": [
+      4611,
+      33197
+     ],
+     "total_cents": 222233
+    }
    }
   },
   {
@@ -2341,14 +2810,23 @@
      ]
     }
    ],
+   "service_charge": {
+    "rate_bps": 1000,
+    "taxes": [
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 13151730,
      "discount_cents": 0,
-     "tax_cents": 2696104,
-     "total_cents": 15847834,
+     "service_charge_cents": 1315173,
+     "tax_cents": 2932835,
+     "total_cents": 17399738,
      "rounding_cents": 0,
-     "amount_due_cents": 15847834
+     "amount_due_cents": 17399738
     },
     "lines": [
      {
@@ -2361,7 +2839,14 @@
        2367311
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 1315173,
+     "taxes_cents": [
+      236731
+     ],
+     "total_cents": 1551904
+    }
    }
   },
   {
@@ -2449,6 +2934,7 @@
     "totals": {
      "subtotal_cents": 777287,
      "discount_cents": 0,
+     "service_charge_cents": 0,
      "tax_cents": 129663,
      "total_cents": 786528,
      "rounding_cents": 0,
@@ -2513,7 +2999,8 @@
        479
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -2531,6 +3018,10 @@
      ]
     }
    ],
+   "service_charge": {
+    "rate_bps": 1000,
+    "taxes": []
+   },
    "cart_discount": {
     "type": "fixed",
     "value": 1083
@@ -2539,6 +3030,7 @@
     "totals": {
      "subtotal_cents": 196,
      "discount_cents": 196,
+     "service_charge_cents": 0,
      "tax_cents": 0,
      "total_cents": 0,
      "rounding_cents": 0,
@@ -2554,7 +3046,12 @@
        0
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 0,
+     "taxes_cents": [],
+     "total_cents": 0
+    }
    }
   },
   {
@@ -2645,6 +3142,10 @@
      }
     }
    ],
+   "service_charge": {
+    "rate_bps": 1000,
+    "taxes": []
+   },
    "cart_discount": {
     "type": "percent",
     "value": 250
@@ -2653,10 +3154,11 @@
     "totals": {
      "subtotal_cents": 510830,
      "discount_cents": 84591,
+     "service_charge_cents": 37114,
      "tax_cents": 76003,
-     "total_cents": 447145,
+     "total_cents": 484259,
      "rounding_cents": 0,
-     "amount_due_cents": 447145
+     "amount_due_cents": 484259
     },
     "lines": [
      {
@@ -2715,7 +3217,12 @@
        11681
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 37114,
+     "taxes_cents": [],
+     "total_cents": 37114
+    }
    }
   },
   {
@@ -2811,6 +3318,7 @@
     "totals": {
      "subtotal_cents": 1199209,
      "discount_cents": 107126,
+     "service_charge_cents": 0,
      "tax_cents": 174108,
      "total_cents": 1102612,
      "rounding_cents": -12,
@@ -2875,7 +3383,8 @@
        4
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -2956,6 +3465,7 @@
     "totals": {
      "subtotal_cents": 1308348,
      "discount_cents": 252517,
+     "service_charge_cents": 0,
      "tax_cents": 160570,
      "total_cents": 1056443,
      "rounding_cents": -43,
@@ -3007,7 +3517,8 @@
        537
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -3034,14 +3545,26 @@
      ]
     }
    ],
+   "service_charge": {
+    "rate_bps": 1000,
+    "taxes": [
+     {
+      "rate_bps": 250
+     },
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 2419,
      "discount_cents": 0,
-     "tax_cents": 205,
-     "total_cents": 2419,
-     "rounding_cents": -19,
-     "amount_due_cents": 2400
+     "service_charge_cents": 221,
+     "tax_cents": 251,
+     "total_cents": 2686,
+     "rounding_cents": 14,
+     "amount_due_cents": 2700
     },
     "lines": [
      {
@@ -3061,7 +3584,15 @@
        180
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 221,
+     "taxes_cents": [
+      6,
+      40
+     ],
+     "total_cents": 267
+    }
    }
   },
   {
@@ -3125,6 +3656,7 @@
     "totals": {
      "subtotal_cents": 7706934,
      "discount_cents": 1708,
+     "service_charge_cents": 0,
      "tax_cents": 1172699,
      "total_cents": 7747601,
      "rounding_cents": -1,
@@ -3169,7 +3701,8 @@
        196332
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -3199,6 +3732,7 @@
     "totals": {
      "subtotal_cents": 15903470,
      "discount_cents": 795174,
+     "service_charge_cents": 0,
      "tax_cents": 3097200,
      "total_cents": 18205496,
      "rounding_cents": 4,
@@ -3215,7 +3749,8 @@
        2719493
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -3251,6 +3786,14 @@
      ]
     }
    ],
+   "service_charge": {
+    "rate_bps": 500,
+    "taxes": [
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
    "cart_discount": {
     "type": "percent",
     "value": 500
@@ -3259,10 +3802,11 @@
     "totals": {
      "subtotal_cents": 12718427,
      "discount_cents": 639773,
-     "tax_cents": 2059303,
-     "total_cents": 12159360,
-     "rounding_cents": 40,
-     "amount_due_cents": 12159400
+     "service_charge_cents": 505003,
+     "tax_cents": 2150204,
+     "total_cents": 12755264,
+     "rounding_cents": 36,
+     "amount_due_cents": 12755300
     },
     "lines": [
      {
@@ -3284,7 +3828,14 @@
        80706
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 505003,
+     "taxes_cents": [
+      90901
+     ],
+     "total_cents": 595904
+    }
    }
   },
   {
@@ -3348,6 +3899,7 @@
     "totals": {
      "subtotal_cents": 517858,
      "discount_cents": 12781,
+     "service_charge_cents": 0,
      "tax_cents": 90913,
      "total_cents": 595990,
      "rounding_cents": 10,
@@ -3391,7 +3943,8 @@
        22212
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -3451,14 +4004,19 @@
      ]
     }
    ],
+   "service_charge": {
+    "rate_bps": 500,
+    "taxes": []
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 8651334,
      "discount_cents": 4311928,
+     "service_charge_cents": 188688,
      "tax_cents": 566957,
-     "total_cents": 4340719,
-     "rounding_cents": -19,
-     "amount_due_cents": 4340700
+     "total_cents": 4529407,
+     "rounding_cents": -7,
+     "amount_due_cents": 4529400
     },
     "lines": [
      {
@@ -3499,7 +4057,12 @@
        7
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 188688,
+     "taxes_cents": [],
+     "total_cents": 188688
+    }
    }
   },
   {
@@ -3568,6 +4131,7 @@
     "totals": {
      "subtotal_cents": 17911507,
      "discount_cents": 34929,
+     "service_charge_cents": 0,
      "tax_cents": 2982178,
      "total_cents": 18131932,
      "rounding_cents": -32,
@@ -3619,7 +4183,8 @@
        35
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -3673,6 +4238,7 @@
     "totals": {
      "subtotal_cents": 1514938,
      "discount_cents": 75747,
+     "service_charge_cents": 0,
      "tax_cents": 250017,
      "total_cents": 1469671,
      "rounding_cents": 0,
@@ -3708,7 +4274,8 @@
        183
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -3764,14 +4331,23 @@
      "taxes": []
     }
    ],
+   "service_charge": {
+    "rate_bps": 1000,
+    "taxes": [
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 5486401,
      "discount_cents": 104048,
-     "tax_cents": 916188,
-     "total_cents": 5490640,
-     "rounding_cents": -40,
-     "amount_due_cents": 5490600
+     "service_charge_cents": 457445,
+     "tax_cents": 998528,
+     "total_cents": 6030425,
+     "rounding_cents": -25,
+     "amount_due_cents": 6030400
     },
     "lines": [
      {
@@ -3816,7 +4392,14 @@
       "line_total_cents": 50016,
       "taxes_cents": []
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 457445,
+     "taxes_cents": [
+      82340
+     ],
+     "total_cents": 539785
+    }
    }
   },
   {
@@ -3883,6 +4466,7 @@
     "totals": {
      "subtotal_cents": 9644088,
      "discount_cents": 2384387,
+     "service_charge_cents": 0,
      "tax_cents": 505458,
      "total_cents": 7735601,
      "rounding_cents": -1,
@@ -3926,7 +4510,8 @@
        71
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -3967,6 +4552,7 @@
     "totals": {
      "subtotal_cents": 3819183,
      "discount_cents": 572877,
+     "service_charge_cents": 0,
      "tax_cents": 312579,
      "total_cents": 3558885,
      "rounding_cents": 0,
@@ -3998,7 +4584,8 @@
        23287
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -4071,6 +4658,7 @@
     "totals": {
      "subtotal_cents": 510146,
      "discount_cents": 61031,
+     "service_charge_cents": 0,
      "tax_cents": 74858,
      "total_cents": 508155,
      "rounding_cents": 45,
@@ -4121,7 +4709,8 @@
        480
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -4157,6 +4746,7 @@
     "totals": {
      "subtotal_cents": 250400,
      "discount_cents": 0,
+     "service_charge_cents": 0,
      "tax_cents": 45069,
      "total_cents": 295387,
      "rounding_cents": 0,
@@ -4182,7 +4772,8 @@
        11
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -4256,14 +4847,19 @@
      ]
     }
    ],
+   "service_charge": {
+    "rate_bps": 1250,
+    "taxes": []
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 22614574,
      "discount_cents": 84,
+     "service_charge_cents": 2399997,
      "tax_cents": 3461833,
-     "total_cents": 22661808,
+     "total_cents": 25061805,
      "rounding_cents": 0,
-     "amount_due_cents": 22661808
+     "amount_due_cents": 25061805
     },
     "lines": [
      {
@@ -4314,7 +4910,12 @@
        39
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 2399997,
+     "taxes_cents": [],
+     "total_cents": 2399997
+    }
    }
   },
   {
@@ -4360,14 +4961,26 @@
      }
     }
    ],
+   "service_charge": {
+    "rate_bps": 500,
+    "taxes": [
+     {
+      "rate_bps": 250
+     },
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 25255080,
      "discount_cents": 4954,
-     "tax_cents": 3816673,
-     "total_cents": 25365326,
-     "rounding_cents": -26,
-     "amount_due_cents": 25365300
+     "service_charge_cents": 1077433,
+     "tax_cents": 4037547,
+     "total_cents": 26663633,
+     "rounding_cents": -33,
+     "amount_due_cents": 26663600
     },
     "lines": [
      {
@@ -4398,7 +5011,15 @@
        115200
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 1077433,
+     "taxes_cents": [
+      26936,
+      193938
+     ],
+     "total_cents": 1298307
+    }
    }
   },
   {
@@ -4434,14 +5055,23 @@
      ]
     }
    ],
+   "service_charge": {
+    "rate_bps": 1250,
+    "taxes": [
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 2421614,
      "discount_cents": 3598,
-     "tax_cents": 417235,
-     "total_cents": 2525031,
-     "rounding_cents": -31,
-     "amount_due_cents": 2525000
+     "service_charge_cents": 263475,
+     "tax_cents": 464661,
+     "total_cents": 2835932,
+     "rounding_cents": -32,
+     "amount_due_cents": 2835900
     },
     "lines": [
      {
@@ -4463,7 +5093,14 @@
        272388
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 263475,
+     "taxes_cents": [
+      47426
+     ],
+     "total_cents": 310901
+    }
    }
   },
   {
@@ -4527,6 +5164,7 @@
     "totals": {
      "subtotal_cents": 3508761,
      "discount_cents": 0,
+     "service_charge_cents": 0,
      "tax_cents": 605564,
      "total_cents": 3658430,
      "rounding_cents": -30,
@@ -4572,7 +5210,8 @@
        145976
       ]
      }
-    ]
+    ],
+    "service_charge": null
    }
   },
   {
@@ -4600,14 +5239,19 @@
      ]
     }
    ],
+   "service_charge": {
+    "rate_bps": 1250,
+    "taxes": []
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 6873479,
      "discount_cents": 0,
+     "service_charge_cents": 859185,
      "tax_cents": 1237227,
-     "total_cents": 8110706,
+     "total_cents": 8969891,
      "rounding_cents": 0,
-     "amount_due_cents": 8110706
+     "amount_due_cents": 8969891
     },
     "lines": [
      {
@@ -4628,7 +5272,12 @@
        12595
       ]
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 859185,
+     "taxes_cents": [],
+     "total_cents": 859185
+    }
    }
   },
   {
@@ -4697,14 +5346,26 @@
      "taxes": []
     }
    ],
+   "service_charge": {
+    "rate_bps": 1250,
+    "taxes": [
+     {
+      "rate_bps": 250
+     },
+     {
+      "rate_bps": 1800
+     }
+    ]
+   },
    "expected": {
     "totals": {
      "subtotal_cents": 15395324,
      "discount_cents": 28599,
-     "tax_cents": 1599231,
-     "total_cents": 15546049,
-     "rounding_cents": -49,
-     "amount_due_cents": 15546000
+     "service_charge_cents": 1743352,
+     "tax_cents": 1956618,
+     "total_cents": 17646788,
+     "rounding_cents": 12,
+     "amount_due_cents": 17646800
     },
     "lines": [
      {
@@ -4752,7 +5413,15 @@
       "line_total_cents": 6058448,
       "taxes_cents": []
      }
-    ]
+    ],
+    "service_charge": {
+     "service_charge_cents": 1743352,
+     "taxes_cents": [
+      43584,
+      313803
+     ],
+     "total_cents": 2100739
+    }
    }
   }
  ]

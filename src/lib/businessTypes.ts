@@ -6,6 +6,7 @@ export const BUSINESS_TYPE_LABELS: Record<BusinessType, string> = {
   clothing: 'Clothing / fashion',
   electronics: 'Computer / electronics',
   general: 'General retail',
+  restaurant: 'Restaurant / café',
 }
 
 export const BUSINESS_TYPE_HINTS: Record<BusinessType, string> = {
@@ -13,9 +14,12 @@ export const BUSINESS_TYPE_HINTS: Record<BusinessType, string> = {
   clothing: 'Sizes and colours, exchanges',
   electronics: 'Computer parts, phones, accessories',
   general: 'Any other shop',
+  restaurant: 'Dine-in, takeaway, Uber Eats / PickMe',
 }
 
 export const FEATURE_LABELS: Record<FeatureKey, string> = {
+  modifiers: 'Add-ons and options on menu items',
+  dine_in: 'Order types, tables and service charge',
   weighed_goods: 'Weighed goods and scale barcodes',
   serial_numbers: 'Serial numbers and warranty',
   customer_accounts: 'Credit sales and customer accounts',

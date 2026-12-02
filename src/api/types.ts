@@ -34,9 +34,15 @@ export interface WeightBarcodeLayout {
 
 /** Keys of the API's config/features.php (only features that exist are listed). */
 export type FeatureKey =
-  'weighed_goods' | 'serial_numbers' | 'customer_accounts' | 'quotations' | 'repairs'
+  | 'weighed_goods'
+  | 'serial_numbers'
+  | 'customer_accounts'
+  | 'quotations'
+  | 'repairs'
+  | 'modifiers'
+  | 'dine_in'
 
-export type BusinessType = 'supermarket' | 'clothing' | 'electronics' | 'general'
+export type BusinessType = 'supermarket' | 'clothing' | 'electronics' | 'general' | 'restaurant'
 
 export interface BusinessTypeCatalog {
   business_types: { key: BusinessType; label: string }[]
@@ -70,6 +76,9 @@ export interface Tenant {
     /** Repairs: default warranty on a repair (days) and the terms printed on job tickets. */
     repair_warranty_days: number
     repair_terms: string | null
+    /** Dine-in service charge (bps, 1000 = 10%) and the taxes charged on it. */
+    service_charge_bps: number
+    service_charge_tax_rate_ids: string[]
   }
   usage?: { stores: number; devices: number }
 }
@@ -154,6 +163,8 @@ export interface Item {
   description: string | null
   is_active: boolean
   tax_rate_ids?: string[]
+  /** Add-on and option groups, in the order the till asks them (modifiers feature). */
+  modifier_group_ids?: string[]
   variants?: Variant[]
   created_at: string
   updated_at: string
@@ -352,6 +363,7 @@ export type ReportName =
   | 'sales-by-item'
   | 'sales-by-category'
   | 'sales-by-user'
+  | 'sales-by-order-type'
   | 'payments'
   | 'taxes'
   | 'returns'
@@ -599,4 +611,24 @@ export interface RepairJob {
     under_warranty: boolean
   } | null
   document?: RepairDocument
+}
+
+// ---- Restaurants ----
+export interface ModifierOption {
+  id: string
+  name: string
+  /** Added to the item's price. */
+  price_cents: number
+  is_active: boolean
+}
+
+/** A group of add-ons or options, e.g. Size (pick 1) or Extras (any). */
+export interface ModifierGroup {
+  id: string
+  name: string
+  min_select: number
+  /** null = any number */
+  max_select: number | null
+  options: ModifierOption[]
+  items_count?: number
 }

@@ -28,8 +28,16 @@ import {
   type UploadCustomRequestOptions,
 } from 'naive-ui'
 import { api, listAll } from '@/api'
-import { itemsApi, type ItemOption, type VariantInput } from '@/api/endpoints'
-import type { BarcodeType, Category, Item, TaxRate, UnitType, Variant } from '@/api/types'
+import { itemsApi, type ItemOption, type VariantInput, modifierGroupsApi } from '@/api/endpoints'
+import type {
+  BarcodeType,
+  Category,
+  Item,
+  ModifierGroup,
+  TaxRate,
+  UnitType,
+  Variant,
+} from '@/api/types'
 import FormErrors from '@/components/FormErrors.vue'
 import MoneyInput from '@/components/MoneyInput.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -65,6 +73,17 @@ const loading = ref(true)
 const item = ref<Item | null>(null)
 const categories = ref<Category[]>([])
 const taxRates = ref<TaxRate[]>([])
+// Restaurants: add-on and option groups (modifiers feature).
+const modifierGroups = ref<ModifierGroup[]>([])
+const showModifiers = computed(
+  () => auth.hasFeature('modifiers') || form.modifier_group_ids.length > 0,
+)
+const modifierOptions = computed(() =>
+  modifierGroups.value.map((g) => ({ label: g.name, value: g.id })),
+)
+/** Only sent when shown, so other business types never hit the feature check. */
+const modifierFields = () =>
+  showModifiers.value ? { modifier_group_ids: form.modifier_group_ids } : {}
 
 const categoryOptions = computed(() =>
   categories.value.map((c) => ({ label: c.name, value: c.id })),
@@ -87,6 +106,7 @@ const form = reactive({
   is_active: true,
   description: '',
   tax_rate_ids: [] as string[],
+  modifier_group_ids: [] as string[],
 })
 const saving = ref(false)
 const errors = useFormErrors()
@@ -118,6 +138,7 @@ function fillForm(source: Item): void {
   form.is_active = source.is_active
   form.description = source.description ?? ''
   form.tax_rate_ids = [...(source.tax_rate_ids ?? [])]
+  form.modifier_group_ids = [...(source.modifier_group_ids ?? [])]
 }
 
 async function loadItem(): Promise<void> {
@@ -132,6 +153,9 @@ onMounted(async () => {
       listAll<Category>(api, '/categories'),
       listAll<TaxRate>(api, '/tax-rates'),
       loadItem(),
+      auth.hasFeature('modifiers')
+        ? modifierGroupsApi.list().then((g) => (modifierGroups.value = g))
+        : Promise.resolve(),
     ])
     categories.value = cats
     taxRates.value = taxes
@@ -159,6 +183,7 @@ const createInline = [
   'warranty_months',
   'description',
   'tax_rate_ids',
+  'modifier_group_ids',
   'price_cents',
   'cost_cents',
   'sku',
@@ -194,6 +219,7 @@ async function create(): Promise<void> {
       is_active: form.is_active,
       description: form.description.trim() || null,
       tax_rate_ids: form.tax_rate_ids,
+      ...modifierFields(),
       ...variants,
     })
     notifySuccess('Item created')
@@ -220,6 +246,7 @@ async function saveDetails(): Promise<void> {
       is_active: form.is_active,
       description: form.description.trim() || null,
       tax_rate_ids: form.tax_rate_ids,
+      ...modifierFields(),
     })
     fillForm(item.value)
     notifySuccess('Item saved')
@@ -597,6 +624,24 @@ const variantColumns = computed<DataTableColumns<Variant>>(() => [
                     :options="taxOptions"
                     multiple
                     placeholder="No tax"
+                  />
+                </NFormItem>
+              </NGi>
+              <NGi v-if="showModifiers" span="1 m:2">
+                <NFormItem
+                  label="Add-ons & options"
+                  :feedback="
+                    errors.feedback('modifier_group_ids') ??
+                    'Asked at the till in this order, e.g. Size then Extras.'
+                  "
+                  :validation-status="errors.status('modifier_group_ids')"
+                >
+                  <NSelect
+                    v-model:value="form.modifier_group_ids"
+                    :options="modifierOptions"
+                    multiple
+                    placeholder="None"
+                    data-test="item-modifiers"
                   />
                 </NFormItem>
               </NGi>

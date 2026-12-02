@@ -44,6 +44,8 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Repairs** (`repairs` feature): list, job screen (`RepairEditView`: book-in form, then status with history, parts and labour at agreed prices, bill and advances) and an A4 job card (`/repairs/:id/print`). Every role can book in and update jobs; advances and collection happen at a till.
 
+**Restaurants** (`restaurant` type): `modifiers` gives the Add-ons screen (`ModifierGroupsView`, groups with min/max and priced options) and the item editor's group list; `dine_in` gives the service charge settings and the order-type report. `src/lib/totals.ts` includes the service charge (totals rule 9).
+
 ## Naive UI pitfalls (already hit once)
 
 - **Never set `precision` on `NInputNumber`.** With `precision` it only commits its value on blur, so a button disabled until the field has a value can't be clicked straight after typing. Round in code instead (`rupeesToCents`, `percentToBps`, `roundQuantity`).

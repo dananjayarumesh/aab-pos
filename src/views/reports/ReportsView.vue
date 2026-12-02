@@ -15,7 +15,7 @@ import {
 } from 'naive-ui'
 import { api, listAll } from '@/api'
 import { anyReportApi, type ReportFilters } from '@/api/endpoints'
-import type { Report, ReportName, User } from '@/api/types'
+import type { FeatureKey, Report, ReportName, User } from '@/api/types'
 import PageHeader from '@/components/PageHeader.vue'
 import StoreSelect from '@/components/StoreSelect.vue'
 import { addDays, todayInColombo } from '@/lib/dates'
@@ -31,6 +31,8 @@ interface ReportInfo {
   /** Current-stock reports ignore dates and staff. */
   snapshot?: boolean
   byUser?: boolean
+  /** Only for businesses with this feature. */
+  feature?: FeatureKey
 }
 
 const REPORTS: ReportInfo[] = [
@@ -53,6 +55,13 @@ const REPORTS: ReportInfo[] = [
     byUser: true,
   },
   { name: 'sales-by-user', label: 'By staff', description: 'Sales per cashier.', byUser: true },
+  {
+    name: 'sales-by-order-type',
+    label: 'By order type',
+    description: 'Dine-in, takeaway and delivery platforms, with service charge.',
+    byUser: true,
+    feature: 'dine_in',
+  },
   {
     name: 'payments',
     label: 'Payments',
@@ -84,6 +93,10 @@ const REPORTS: ReportInfo[] = [
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
+
+const visibleReports = computed(() =>
+  REPORTS.filter((r) => !r.feature || auth.hasFeature(r.feature)),
+)
 
 const current = computed<ReportInfo>(
   () => REPORTS.find((r) => r.name === route.params.report) ?? REPORTS[0]!,
@@ -154,6 +167,14 @@ const HEADERS: Record<string, string> = {
   sku: 'SKU',
 }
 
+const ORDER_TYPES: Record<string, string> = {
+  dine_in: 'Dine-in',
+  takeaway: 'Takeaway',
+  uber_eats: 'Uber Eats',
+  pickme: 'PickMe Food',
+  retail: 'Shop sales',
+}
+
 function header(column: string): string {
   if (HEADERS[column]) return HEADERS[column]
   const text = column
@@ -169,7 +190,12 @@ function cell(column: string, value: unknown): string {
   if (column === 'rate_bps') return formatRate(Number(value))
   if (typeof value === 'boolean') return value ? 'Yes' : 'No'
   if (column === 'method' || column === 'refund_method')
-    return value === 'account' ? 'On account' : String(value).replace(/^./, (c) => c.toUpperCase())
+    return value === 'account'
+      ? 'On account'
+      : value === 'advance'
+        ? 'Repair advance'
+        : String(value).replace(/^./, (c) => c.toUpperCase())
+  if (column === 'order_type') return ORDER_TYPES[String(value)] ?? String(value)
   return String(value)
 }
 
@@ -228,7 +254,7 @@ async function exportCsv(): Promise<void> {
     style="margin-bottom: 12px"
     @update:value="(name: string) => router.replace({ name: 'reports', params: { report: name } })"
   >
-    <NTab v-for="r in REPORTS" :key="r.name" :name="r.name" :tab="r.label" />
+    <NTab v-for="r in visibleReports" :key="r.name" :name="r.name" :tab="r.label" />
   </NTabs>
 
   <NCard>

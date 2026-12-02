@@ -19,6 +19,7 @@ import type {
   LoginResponse,
   LowStockRow,
   ManualDiscount,
+  ModifierGroup,
   Me,
   Paginated,
   PairingCode,
@@ -112,6 +113,7 @@ export interface ItemInput {
   description?: string | null
   is_active?: boolean
   tax_rate_ids?: string[]
+  modifier_group_ids?: string[]
   // Create only: explicit variants, generated options, or a single default variant.
   variants?: VariantInput[]
   options?: ItemOption[]
@@ -239,6 +241,24 @@ export const quotationsApi = {
   cancel: (id: string) => data(api.post<Resource<Quotation>>(`/quotations/${id}/cancel`)),
 }
 
+// ---- Restaurants ----
+export interface ModifierGroupInput {
+  name: string
+  min_select: number
+  max_select: number | null
+  /** Options with an id are updated, new ones created, missing ones removed. */
+  options: { id?: string; name: string; price_cents: number; is_active?: boolean }[]
+}
+
+export const modifierGroupsApi = {
+  list: () => data(api.get<Resource<ModifierGroup[]>>('/modifier-groups')),
+  create: (body: ModifierGroupInput) =>
+    data(api.post<Resource<ModifierGroup>>('/modifier-groups', body)),
+  update: (id: string, body: ModifierGroupInput) =>
+    data(api.patch<Resource<ModifierGroup>>(`/modifier-groups/${id}`, body)),
+  remove: (id: string) => api.delete(`/modifier-groups/${id}`),
+}
+
 // ---- Repairs ----
 export interface RepairInput {
   customer_id?: string
@@ -316,6 +336,8 @@ export interface TenantSettingsInput {
     quotation_terms: string | null
     repair_warranty_days: number
     repair_terms: string | null
+    service_charge_bps: number
+    service_charge_tax_rate_ids: string[]
   }>
 }
 

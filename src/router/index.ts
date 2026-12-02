@@ -76,6 +76,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Categories', capability: 'catalog.view' },
       },
       {
+        path: 'modifier-groups',
+        name: 'modifier-groups',
+        component: () => import('@/views/catalog/ModifierGroupsView.vue'),
+        meta: { title: 'Add-ons & options', capability: 'catalog.view', feature: 'modifiers' },
+      },
+      {
         path: 'tax-rates',
         name: 'tax-rates',
         component: () => import('@/views/pricing/TaxRatesView.vue'),

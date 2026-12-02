@@ -24,9 +24,22 @@ export interface LineInput {
   discount?: DiscountInput | null
 }
 
+/** Dine-in service charge: a % of the pre-tax amount, with its own taxes added on top. */
+export interface ServiceChargeInput {
+  rate_bps: number
+  taxes: { rate_bps: number }[]
+}
+
+export interface ServiceChargeTotals {
+  service_charge_cents: number
+  taxes_cents: number[]
+  total_cents: number
+}
+
 export interface Totals {
   subtotal_cents: number
   discount_cents: number
+  service_charge_cents: number
   tax_cents: number
   total_cents: number
   rounding_cents: number
@@ -105,7 +118,7 @@ function allocate(cartDiscount: bigint, net: bigint[]): bigint[] {
 function taxesOf(
   taxable: bigint,
   rates: TaxInput[],
-): { taxes: bigint[]; lineTax: bigint; exclusive: bigint } {
+): { taxes: bigint[]; lineTax: bigint; exclusive: bigint; base: bigint } {
   const inclusiveBps = rates.reduce((sum, r) => sum + (r.is_inclusive ? r.rate_bps : 0), 0)
   const base = roundDiv(taxable * 10000n, BigInt(10000 + inclusiveBps))
   const inclusiveTotal = taxable - base
@@ -132,14 +145,15 @@ function taxesOf(
     return amount
   })
 
-  return { taxes, lineTax: inclusiveTotal + exclusive, exclusive }
+  return { taxes, lineTax: inclusiveTotal + exclusive, exclusive, base }
 }
 
 export function calculateTotals(
   lines: LineInput[],
   cartDiscount: DiscountInput | null | undefined,
   hasCash: boolean,
-): { totals: Totals; lines: LineTotals[] } {
+  serviceCharge: ServiceChargeInput | null = null,
+): { totals: Totals; lines: LineTotals[]; service_charge: ServiceChargeTotals | null } {
   const gross = lines.map((l) => roundDiv(BigInt(l.unit_price_cents) * toMilli(l.quantity), 1000n))
   const lineDiscount = lines.map((l, i) => discountOf(l.discount, gross[i]!))
   const net = gross.map((g, i) => g - lineDiscount[i]!)
@@ -155,10 +169,12 @@ export function calculateTotals(
   let discount = 0n
   let tax = 0n
   let total = 0n
+  let serviceBase = 0n
 
   const out: LineTotals[] = lines.map((line, i) => {
     const taxable = net[i]! - allocation[i]!
-    const { taxes, lineTax, exclusive } = taxesOf(taxable, line.taxes)
+    const { taxes, lineTax, exclusive, base } = taxesOf(taxable, line.taxes)
+    serviceBase += base
     const lineTotal = taxable + exclusive
 
     subtotal += gross[i]!
@@ -175,17 +191,36 @@ export function calculateTotals(
     }
   })
 
+  let service: ServiceChargeTotals | null = null
+  let serviceAmount = 0n
+  if (serviceCharge) {
+    serviceAmount = roundDiv(serviceBase * BigInt(serviceCharge.rate_bps), 10000n)
+    const taxes = serviceCharge.taxes.map((t) =>
+      roundDiv(serviceAmount * BigInt(t.rate_bps), 10000n),
+    )
+    const serviceTax = taxes.reduce((a, b) => a + b, 0n)
+    tax += serviceTax
+    total += serviceAmount + serviceTax
+    service = {
+      service_charge_cents: Number(serviceAmount),
+      taxes_cents: taxes.map(Number),
+      total_cents: Number(serviceAmount + serviceTax),
+    }
+  }
+
   const rounding = hasCash ? roundDiv(total, 100n) * 100n - total : 0n
 
   return {
     totals: {
       subtotal_cents: Number(subtotal),
       discount_cents: Number(discount),
+      service_charge_cents: Number(serviceAmount),
       tax_cents: Number(tax),
       total_cents: Number(total),
       rounding_cents: Number(rounding),
       amount_due_cents: Number(total + rounding),
     },
     lines: out,
+    service_charge: service,
   }
 }
