@@ -41,6 +41,7 @@ export type FeatureKey =
   | 'repairs'
   | 'modifiers'
   | 'dine_in'
+  | 'promotions'
 
 export type BusinessType = 'supermarket' | 'clothing' | 'electronics' | 'general' | 'restaurant'
 
@@ -372,6 +373,7 @@ export type ReportName =
   | 'sales-by-category'
   | 'sales-by-user'
   | 'sales-by-order-type'
+  | 'promotions'
   | 'payments'
   | 'taxes'
   | 'returns'
@@ -670,4 +672,27 @@ export interface KitchenTicket {
     round: number
     lines: { name: string; quantity: string; options: string[]; note: string | null }[]
   }
+}
+
+export type PromotionType = 'percent' | 'multi_buy' | 'buy_x_get_y'
+
+export interface Promotion {
+  id: string
+  name: string
+  type: PromotionType
+  /** e.g. "3 for Rs 500.00" */
+  summary: string
+  percent_bps: number | null
+  buy_quantity: number | null
+  get_quantity: number | null
+  bundle_price_cents: number | null
+  starts_on: string | null
+  ends_on: string | null
+  /** ISO weekdays, 1 = Monday; null = every day */
+  days_of_week: number[] | null
+  /** null = all stores */
+  store_ids: string[] | null
+  is_active: boolean
+  item_ids: string[]
+  category_ids: string[]
 }

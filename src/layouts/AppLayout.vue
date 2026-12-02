@@ -25,6 +25,7 @@ import {
   DesktopOutline,
   DocumentTextOutline,
   FolderOpenOutline,
+  GiftOutline,
   GridOutline,
   LayersOutline,
   LogOutOutline,
@@ -119,6 +120,13 @@ const nav: (NavItem | NavGroup)[] = [
     children: [
       { label: 'Tax rates', name: 'tax-rates', icon: ReceiptOutline, capability: 'catalog.view' },
       { label: 'Discounts', name: 'discounts', icon: PricetagsOutline, capability: 'catalog.view' },
+      {
+        label: 'Promotions',
+        name: 'promotions',
+        icon: GiftOutline,
+        capability: 'catalog.view',
+        feature: 'promotions',
+      },
     ],
   },
   {

@@ -69,6 +69,13 @@ const REPORTS: ReportInfo[] = [
     byUser: true,
   },
   { name: 'taxes', label: 'Taxes', description: 'Tax collected per rate.', byUser: true },
+  {
+    name: 'promotions',
+    label: 'Promotions',
+    description: 'What each promotion gave away.',
+    byUser: true,
+    feature: 'promotions',
+  },
   { name: 'returns', label: 'Returns', description: 'Every return with its refund.', byUser: true },
   {
     name: 'shifts',

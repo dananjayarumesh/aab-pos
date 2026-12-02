@@ -46,6 +46,8 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Restaurants** (`restaurant` type): `modifiers` gives the Add-ons screen (`ModifierGroupsView`, groups with min/max and priced options) and the item editor's group list; `dine_in` gives the service charge settings and the order-type report. `src/lib/totals.ts` includes the service charge (totals rule 9). `dine_in` also adds Business → Tables (`TablesView`, quick add "1-10"), a kitchen station per category, and the `kitchen` printer role with a station. The kitchen display is `/kitchen` (`KitchenView`, full screen, outside the app layout): polls `/kitchen-tickets` every 4 s, beeps on new tickets, remembers store/station/sound per device. `settings.kitchen_mode` (printers, screen, both) decides whether tills print tickets.
 
+**Promotions** (`promotions` feature): Pricing → Promotions (`PromotionsView`): % off, multi-buy or buy X get Y on items and categories, with dates, weekdays, stores and an on/off switch; the report has a Promotions tab. Tills apply them (the API's engine; see `../aab-pos-api/fixtures/PROMOTIONS.md`).
+
 ## Naive UI pitfalls (already hit once)
 
 - **Never set `precision` on `NInputNumber`.** With `precision` it only commits its value on blur, so a button disabled until the field has a value can't be clicked straight after typing. Round in code instead (`rupeesToCents`, `percentToBps`, `roundQuantity`).

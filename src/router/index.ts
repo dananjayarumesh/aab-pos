@@ -94,6 +94,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Discounts', capability: 'catalog.view' },
       },
       {
+        path: 'promotions',
+        name: 'promotions',
+        component: () => import('@/views/pricing/PromotionsView.vue'),
+        meta: { title: 'Promotions', capability: 'catalog.view', feature: 'promotions' },
+      },
+      {
         path: 'customers',
         name: 'customers',
         component: () => import('@/views/CustomersView.vue'),

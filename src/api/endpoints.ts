@@ -23,6 +23,7 @@ import type {
   KitchenTicket,
   ManualDiscount,
   ModifierGroup,
+  Promotion,
   Me,
   Paginated,
   PairingCode,
@@ -248,6 +249,17 @@ export const quotationsApi = {
   update: (id: string, body: QuotationInput) =>
     data(api.patch<Resource<Quotation>>(`/quotations/${id}`, body)),
   cancel: (id: string) => data(api.post<Resource<Quotation>>(`/quotations/${id}/cancel`)),
+}
+
+// ---- Promotions ----
+export type PromotionInput = Omit<Promotion, 'id' | 'summary'>
+
+export const promotionsApi = {
+  list: () => data(api.get<Resource<Promotion[]>>('/promotions')),
+  create: (body: PromotionInput) => data(api.post<Resource<Promotion>>('/promotions', body)),
+  update: (id: string, body: PromotionInput) =>
+    data(api.patch<Resource<Promotion>>(`/promotions/${id}`, body)),
+  remove: (id: string) => api.delete(`/promotions/${id}`),
 }
 
 // ---- Restaurants ----
