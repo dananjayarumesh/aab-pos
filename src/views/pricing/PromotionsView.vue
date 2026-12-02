@@ -74,6 +74,10 @@ function state(p: Promotion): { label: string; type: 'success' | 'info' | 'defau
   if (!p.is_active) return { label: 'Off', type: 'default' }
   if (p.ends_on && p.ends_on < today) return { label: 'Ended', type: 'default' }
   if (p.starts_on && p.starts_on > today) return { label: 'Scheduled', type: 'info' }
+  // ISO weekday of today's Colombo date (1 = Monday).
+  const weekday = ((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7) + 1
+  if (p.days_of_week && !p.days_of_week.includes(weekday))
+    return { label: 'Not today', type: 'info' }
   return { label: 'Running', type: 'success' }
 }
 
