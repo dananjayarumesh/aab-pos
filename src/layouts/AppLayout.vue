@@ -21,6 +21,7 @@ import {
   BuildOutline,
   CartOutline,
   ClipboardOutline,
+  GitCompareOutline,
   BusinessOutline,
   CloudUploadOutline,
   CubeOutline,
@@ -161,6 +162,12 @@ const nav: (NavItem | NavGroup)[] = [
         label: 'Movements',
         name: 'stock-movements',
         icon: SwapVerticalOutline,
+        capability: 'stock.view',
+      },
+      {
+        label: 'Transfers',
+        name: 'transfers',
+        icon: GitCompareOutline,
         capability: 'stock.view',
       },
       {

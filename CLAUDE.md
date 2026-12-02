@@ -58,6 +58,8 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Stocktakes** (core): Stock → Stocktakes (`StocktakesView`, `StocktakeView`): start for a store (optionally one category), scan codes (each scan adds 1; `lib/stocktakes.ts` matches barcode then SKU) or type counts, filter not counted / differences, then complete (optionally zeroing uncounted items) or cancel.
 
+**Transfers** (core): Stock → Transfers (`TransfersView`, `TransferCreateView`, `TransferView`): send from one of your stores to any store (`/transfers/destinations` lists them all), serials typed per line (`lib/transfers.ts` `parseSerials`); the receiving store ticks the serials or enters the quantities that arrived (the rest is lost in transit); the sending store can cancel while in transit. Serial numbers can be `in_transit`.
+
 ## Naive UI pitfalls (already hit once)
 
 - **Never set `precision` on `NInputNumber`.** With `precision` it only commits its value on blur, so a button disabled until the field has a value can't be clicked straight after typing. Round in code instead (`rupeesToCents`, `percentToBps`, `roundQuantity`).

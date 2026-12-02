@@ -399,7 +399,7 @@ export type ReportName =
   | 'stock-valuation'
   | 'low-stock'
 
-export type SerialStatus = 'in_stock' | 'sold' | 'removed'
+export type SerialStatus = 'in_stock' | 'sold' | 'removed' | 'in_transit'
 
 export interface SerialNumber {
   id: string
@@ -416,7 +416,7 @@ export interface SerialNumber {
   warranty_ends_at: string | null
   under_warranty: boolean
   events?: {
-    event: 'received' | 'sold' | 'returned' | 'removed'
+    event: 'received' | 'sold' | 'returned' | 'removed' | 'transfer_out' | 'transfer_in'
     store: string | null
     user: string | null
     ref_type: string | null
@@ -858,4 +858,35 @@ export interface Stocktake {
   counted_count?: number
   variance_cents?: number
   lines?: StocktakeLine[]
+}
+
+// ---- Transfers ----
+export interface StockTransferLine {
+  id: string
+  variant_id: string
+  name: string | null
+  sku: string | null
+  unit_type: 'each' | 'weight' | null
+  quantity: string
+  received_quantity: string | null
+  serials: string[]
+  received_serials: string[] | null
+  value_cents: number | null
+}
+
+export interface StockTransfer {
+  id: string
+  number: string
+  status: 'in_transit' | 'received' | 'cancelled'
+  from_store_id: string
+  from_store_name: string | null
+  to_store_id: string
+  to_store_name: string | null
+  note: string | null
+  sent_by_name: string | null
+  received_by_name?: string | null
+  lines_count: number
+  created_at: string
+  received_at: string | null
+  lines?: StockTransferLine[]
 }

@@ -185,6 +185,25 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Adjust stock', capability: 'stock.manage', menu: 'stock' },
       },
       {
+        path: 'transfers',
+        name: 'transfers',
+        component: () => import('@/views/stock/TransfersView.vue'),
+        meta: { title: 'Transfers', capability: 'stock.view' },
+      },
+      {
+        path: 'transfers/new',
+        name: 'transfer-create',
+        component: () => import('@/views/stock/TransferCreateView.vue'),
+        meta: { title: 'New transfer', capability: 'stock.manage', menu: 'transfers' },
+      },
+      {
+        path: 'transfers/:id',
+        name: 'transfer',
+        component: () => import('@/views/stock/TransferView.vue'),
+        props: true,
+        meta: { title: 'Transfer', capability: 'stock.view', menu: 'transfers' },
+      },
+      {
         path: 'stocktakes',
         name: 'stocktakes',
         component: () => import('@/views/stock/StocktakesView.vue'),

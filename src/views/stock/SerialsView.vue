@@ -26,16 +26,22 @@ import { formatDate, formatDateTime } from '@/lib/dates'
 import { notifyError } from '@/ui/feedback'
 
 /** Serial/IMEI numbers of serial-tracked items: where each unit is and its warranty. */
-const STATUS: Record<SerialStatus, { label: string; type: 'success' | 'default' | 'warning' }> = {
+const STATUS: Record<
+  SerialStatus,
+  { label: string; type: 'success' | 'default' | 'warning' | 'info' }
+> = {
   in_stock: { label: 'In stock', type: 'success' },
   sold: { label: 'Sold', type: 'default' },
   removed: { label: 'Removed', type: 'warning' },
+  in_transit: { label: 'In transit', type: 'info' },
 }
 const EVENT_LABELS = {
   received: 'Received',
   sold: 'Sold',
   returned: 'Returned',
   removed: 'Removed from stock',
+  transfer_out: 'Sent to another store',
+  transfer_in: 'Arrived from a transfer',
 } as const
 
 const search = ref('')

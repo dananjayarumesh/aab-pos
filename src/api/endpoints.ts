@@ -27,6 +27,7 @@ import type {
   PurchaseOrder,
   PurchaseOrderStatus,
   Stocktake,
+  StockTransfer,
   Supplier,
   Me,
   Paginated,
@@ -305,6 +306,25 @@ export const purchaseOrdersApi = {
     data(api.post<Resource<PurchaseOrder>>(`/purchase-orders/${id}/${action}`)),
   receive: (id: string, body: { note?: string | null; lines: ReceiveLineInput[] }) =>
     data(api.post<Resource<PurchaseOrder>>(`/purchase-orders/${id}/receive`, body)),
+}
+
+// ---- Transfers ----
+export interface TransferInput {
+  from_store_id: string
+  to_store_id: string
+  note?: string | null
+  lines: { variant_id: string; quantity: number; serials?: string[] }[]
+}
+export const transfersApi = {
+  list: (query: Query & { status?: StockTransfer['status'] | null; store_id?: string | null }) =>
+    api.get<Paginated<StockTransfer>>('/transfers', { query }),
+  get: (id: string) => data(api.get<Resource<StockTransfer>>(`/transfers/${id}`)),
+  destinations: () =>
+    data(api.get<Resource<{ id: string; name: string }[]>>('/transfers/destinations')),
+  send: (body: TransferInput) => data(api.post<Resource<StockTransfer>>('/transfers', body)),
+  receive: (id: string, lines?: { line_id: string; quantity?: number; serials?: string[] }[]) =>
+    data(api.post<Resource<StockTransfer>>(`/transfers/${id}/receive`, lines ? { lines } : {})),
+  cancel: (id: string) => data(api.post<Resource<StockTransfer>>(`/transfers/${id}/cancel`)),
 }
 
 // ---- Stocktakes ----
