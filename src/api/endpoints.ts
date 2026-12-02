@@ -47,6 +47,8 @@ import type {
   TenantStatus,
   User,
   Variant,
+  Voucher,
+  VoucherState,
   WeightBarcodeLayout,
 } from './types'
 
@@ -262,6 +264,15 @@ export const batchesApi = {
   }) => data(api.get<Resource<StockBatch[]>>('/stock/batches', { query })),
 }
 
+// ---- Vouchers ----
+export const vouchersApi = {
+  list: (query: Query & { state?: VoucherState | null }) =>
+    api.get<Paginated<Voucher>>('/vouchers', { query }),
+  get: (id: string) => data(api.get<Resource<Voucher>>(`/vouchers/${id}`)),
+  void: (id: string, reason: string | null) =>
+    data(api.post<Resource<Voucher>>(`/vouchers/${id}/void`, { reason })),
+}
+
 // ---- Promotions ----
 export type PromotionInput = Omit<Promotion, 'id' | 'summary'>
 
@@ -393,6 +404,7 @@ export interface TenantSettingsInput {
     service_charge_bps: number
     service_charge_tax_rate_ids: string[]
     kitchen_mode: KitchenMode
+    voucher_validity_months: number
   }>
 }
 

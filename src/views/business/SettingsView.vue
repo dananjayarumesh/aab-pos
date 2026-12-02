@@ -38,6 +38,7 @@ const weighedGoods = computed(() => auth.hasFeature('weighed_goods'))
 const quotations = computed(() => auth.hasFeature('quotations'))
 const repairs = computed(() => auth.hasFeature('repairs'))
 const dineIn = computed(() => auth.hasFeature('dine_in'))
+const vouchers = computed(() => auth.hasFeature('vouchers') || auth.hasFeature('exchanges'))
 const taxRates = ref<TaxRate[]>([])
 const taxOptions = computed(() =>
   taxRates.value.map((t) => ({ label: `${t.name} ${formatRate(t.rate_bps)}`, value: t.id })),
@@ -59,6 +60,7 @@ const form = reactive({
   service_charge_percent: 0 as number | null,
   service_charge_tax_rate_ids: [] as string[],
   kitchen_mode: 'printers' as KitchenMode,
+  voucher_validity_months: 12 as number | null,
   weight: { enabled: true, prefix: '2', item_code_digits: 6, weight_digits: 5, divisor: 1000 },
 })
 
@@ -75,6 +77,7 @@ function fill(t: Tenant): void {
   form.service_charge_percent = (t.settings.service_charge_bps ?? 0) / 100
   form.service_charge_tax_rate_ids = [...(t.settings.service_charge_tax_rate_ids ?? [])]
   form.kitchen_mode = t.settings.kitchen_mode ?? 'printers'
+  form.voucher_validity_months = t.settings.voucher_validity_months ?? 12
   Object.assign(form.weight, t.settings.weight_barcode)
 }
 
@@ -121,6 +124,9 @@ async function save(): Promise<void> {
               service_charge_tax_rate_ids: form.service_charge_tax_rate_ids,
               kitchen_mode: form.kitchen_mode,
             }
+          : {}),
+        ...(vouchers.value
+          ? { voucher_validity_months: Math.round(form.voucher_validity_months ?? 0) }
           : {}),
         ...(repairs.value
           ? {
@@ -295,6 +301,21 @@ async function save(): Promise<void> {
                 <NRadioButton value="screen">Kitchen screen</NRadioButton>
                 <NRadioButton value="both">Both</NRadioButton>
               </NRadioGroup>
+            </NFormItem>
+          </template>
+
+          <template v-if="vouchers">
+            <h3 class="section-title">Vouchers and store credit</h3>
+            <NFormItem
+              label="Valid for (months)"
+              feedback="From the day they're issued; 0 for no expiry. Printed on voucher slips."
+            >
+              <NInputNumber
+                v-model:value="form.voucher_validity_months"
+                :min="0"
+                :max="60"
+                style="width: 160px"
+              />
             </NFormItem>
           </template>
 

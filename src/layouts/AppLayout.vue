@@ -160,6 +160,13 @@ const nav: (NavItem | NavGroup)[] = [
   },
   { label: 'Customers', name: 'customers', icon: PeopleOutline, capability: 'customers.view' },
   {
+    label: 'Vouchers',
+    name: 'vouchers',
+    icon: TicketOutline,
+    capability: 'customers.view',
+    feature: 'vouchers',
+  },
+  {
     label: 'Quotations',
     name: 'quotations',
     icon: DocumentTextOutline,

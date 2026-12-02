@@ -43,6 +43,8 @@ export type FeatureKey =
   | 'dine_in'
   | 'promotions'
   | 'batches'
+  | 'exchanges'
+  | 'vouchers'
 
 export type BusinessType = 'supermarket' | 'clothing' | 'electronics' | 'general' | 'restaurant'
 
@@ -83,6 +85,8 @@ export interface Tenant {
     service_charge_tax_rate_ids: string[]
     /** Where kitchen tickets go. */
     kitchen_mode: KitchenMode
+    /** Months gift vouchers and store credit stay valid (0 = no expiry). */
+    voucher_validity_months: number
   }
   usage?: { stores: number; devices: number }
 }
@@ -713,4 +717,30 @@ export interface StockBatch {
   expired: boolean
   quantity: string
   received_quantity: string
+}
+
+export type VoucherState = 'active' | 'used' | 'expired' | 'void'
+
+export interface Voucher {
+  id: string
+  code: string
+  formatted_code: string
+  kind: 'gift' | 'credit' | 'exchange'
+  state: VoucherState
+  initial_cents: number
+  balance_cents: number
+  expires_on: string | null
+  customer?: { id: string; name: string; phone: string | null } | null
+  store?: string | null
+  created_at: string
+  transactions?: {
+    type: 'issued' | 'sold' | 'redeemed' | 'voided'
+    amount_cents: number
+    balance_after_cents: number
+    method: string | null
+    reference: string | null
+    receipt_no: number | null
+    user: string | null
+    created_at: string
+  }[]
 }

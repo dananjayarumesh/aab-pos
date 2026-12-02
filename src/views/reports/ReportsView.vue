@@ -208,7 +208,9 @@ function cell(column: string, value: unknown): string {
       ? 'On account'
       : value === 'advance'
         ? 'Repair advance'
-        : String(value).replace(/^./, (c) => c.toUpperCase())
+        : value === 'voucher'
+          ? 'Voucher / store credit'
+          : String(value).replace(/^./, (c) => c.toUpperCase())
   if (column === 'order_type') return ORDER_TYPES[String(value)] ?? String(value)
   return String(value)
 }
