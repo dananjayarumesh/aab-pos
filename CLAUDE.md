@@ -40,6 +40,8 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Screens:** lists use `composables/useCursorList` (cursor pagination, reloads when the query changes, ignores stale responses). Forms use `composables/useFormErrors`: 422 field errors stay on the form (`feedback()`/`status()` for inline fields, `unmatched()` for the rest via `FormErrors.vue`), other errors become toasts. Money is integer cents (`MoneyInput` edits rupees), quantities are 3-decimal strings, dates are shown in Asia/Colombo (`lib/dates.ts`, `todayInColombo()` for report ranges).
 
+**Quotations** (`quotations` feature): list, editor and an A4 print page (`/quotations/:id/print`, outside the app layout, prints itself; `?noprint=1` skips the dialog). The editor previews totals with `src/lib/totals.ts`, a copy of the API's calculator pinned by `fixtures/totals.json` (copied from `../aab-pos-api/fixtures/`; update both when the rules change).
+
 ## Naive UI pitfalls (already hit once)
 
 - **Never set `precision` on `NInputNumber`.** With `precision` it only commits its value on blur, so a button disabled until the field has a value can't be clicked straight after typing. Round in code instead (`rupeesToCents`, `percentToBps`, `roundQuantity`).

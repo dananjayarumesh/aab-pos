@@ -33,7 +33,7 @@ export interface WeightBarcodeLayout {
 }
 
 /** Keys of the API's config/features.php (only features that exist are listed). */
-export type FeatureKey = 'weighed_goods' | 'serial_numbers' | 'customer_accounts'
+export type FeatureKey = 'weighed_goods' | 'serial_numbers' | 'customer_accounts' | 'quotations'
 
 export type BusinessType = 'supermarket' | 'clothing' | 'electronics' | 'general'
 
@@ -63,6 +63,9 @@ export interface Tenant {
     weight_barcode: WeightBarcodeLayout
     /** When set, receipts print as tax invoices. */
     vat_registration_no: string | null
+    /** Quotations: default days a quote is valid, and the terms printed on it. */
+    quotation_validity_days: number
+    quotation_terms: string | null
   }
   usage?: { stores: number; devices: number }
 }
@@ -404,4 +407,93 @@ export interface CustomerAccount {
   customer: Customer
   balance_cents: number
   entries: AccountEntry[]
+}
+
+// ---- Quotations ----
+export type QuotationStatus = 'open' | 'expired' | 'converted' | 'cancelled'
+
+/** percent: basis points (1000 = 10%); fixed: cents. */
+export interface ManualDiscount {
+  type: 'percent' | 'fixed'
+  value: number
+}
+
+export interface QuotationLine {
+  id: string
+  variant_id: string
+  name: string
+  sku: string
+  quantity: string
+  unit_price_cents: number
+  manual_discount: ManualDiscount | null
+  discount_cents: number
+  tax_cents: number
+  line_total_cents: number
+  warranty_months: number | null
+  unit_type?: 'each' | 'weight'
+  /** Tax rates as quoted (applied in this order). */
+  taxes?: { tax_rate_id: string; rate_bps: number; is_inclusive: boolean }[]
+}
+
+/** What a printed quotation shows (A4 in the back office, receipt printer at the till). */
+export interface QuotationDocument {
+  title: string
+  business_name: string
+  vat_registration_no: string | null
+  store: { name: string; address: string | null; phone: string | null }
+  number: string
+  date: string
+  valid_until: string
+  prepared_by: string | null
+  customer: {
+    name: string
+    phone: string | null
+    email: string | null
+    address: string | null
+    tax_registration_no: string | null
+  } | null
+  lines: {
+    name: string
+    sku: string
+    quantity: string
+    unit_price_cents: number
+    discount_cents: number
+    line_total_cents: number
+    warranty_months: number | null
+  }[]
+  subtotal_cents: number
+  discount_cents: number
+  tax_cents: number
+  total_cents: number
+  taxes: { name: string; rate_bps: number; is_inclusive: boolean; tax_cents: number }[]
+  notes: string | null
+  terms: string | null
+}
+
+export interface Quotation {
+  id: string
+  quote_no: number
+  /** e.g. QT-00042 */
+  number: string
+  status: QuotationStatus
+  store_id: string
+  store_name?: string | null
+  customer_id: string | null
+  customer?: Customer | null
+  user_name?: string | null
+  valid_until: string
+  notes: string | null
+  manual_discount: ManualDiscount | null
+  subtotal_cents: number
+  discount_cents: number
+  tax_cents: number
+  total_cents: number
+  sale_id: string | null
+  receipt_no?: number | null
+  converted_at: string | null
+  cancelled_at: string | null
+  created_at: string
+  updated_at: string
+  lines?: QuotationLine[]
+  document?: QuotationDocument
 }

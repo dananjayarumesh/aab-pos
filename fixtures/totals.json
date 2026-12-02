@@ -1,0 +1,4759 @@
+{
+ "version": 1,
+ "carts": [
+  {
+   "name": "single item, VAT inclusive, card",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 11800,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 11800,
+     "discount_cents": 0,
+     "tax_cents": 1800,
+     "total_cents": 11800,
+     "rounding_cents": 0,
+     "amount_due_cents": 11800
+    },
+    "lines": [
+     {
+      "gross_cents": 11800,
+      "discount_cents": 0,
+      "tax_cents": 1800,
+      "line_total_cents": 11800,
+      "taxes_cents": [
+       1800
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "single item, VAT exclusive, cash rounds up",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 10050,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 10050,
+     "discount_cents": 0,
+     "tax_cents": 1809,
+     "total_cents": 11859,
+     "rounding_cents": 41,
+     "amount_due_cents": 11900
+    },
+    "lines": [
+     {
+      "gross_cents": 10050,
+      "discount_cents": 0,
+      "tax_cents": 1809,
+      "line_total_cents": 11859,
+      "taxes_cents": [
+       1809
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "weighed item 1.235 kg, cash",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 45000,
+     "quantity": "1.235",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 55575,
+     "discount_cents": 0,
+     "tax_cents": 8478,
+     "total_cents": 55575,
+     "rounding_cents": 25,
+     "amount_due_cents": 55600
+    },
+    "lines": [
+     {
+      "gross_cents": 55575,
+      "discount_cents": 0,
+      "tax_cents": 8478,
+      "line_total_cents": 55575,
+      "taxes_cents": [
+       8478
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "percent line discount and fixed cart discount",
+   "has_cash": false,
+   "cart_discount": {
+    "type": "fixed",
+    "value": 500
+   },
+   "lines": [
+    {
+     "unit_price_cents": 2500,
+     "quantity": "3.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 1000
+     }
+    },
+    {
+     "unit_price_cents": 999,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 8499,
+     "discount_cents": 1250,
+     "tax_cents": 1131,
+     "total_cents": 7417,
+     "rounding_cents": 0,
+     "amount_due_cents": 7417
+    },
+    "lines": [
+     {
+      "gross_cents": 7500,
+      "discount_cents": 1186,
+      "tax_cents": 963,
+      "line_total_cents": 6314,
+      "taxes_cents": [
+       963
+      ]
+     },
+     {
+      "gross_cents": 999,
+      "discount_cents": 64,
+      "tax_cents": 168,
+      "line_total_cents": 1103,
+      "taxes_cents": [
+       168
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "fixed discount larger than the line",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 300,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "fixed",
+      "value": 1000
+     }
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 300,
+     "discount_cents": 300,
+     "tax_cents": 0,
+     "total_cents": 0,
+     "rounding_cents": 0,
+     "amount_due_cents": 0
+    },
+    "lines": [
+     {
+      "gross_cents": 300,
+      "discount_cents": 300,
+      "tax_cents": 0,
+      "line_total_cents": 0,
+      "taxes_cents": [
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "100% cart discount",
+   "has_cash": true,
+   "cart_discount": {
+    "type": "percent",
+    "value": 10000
+   },
+   "lines": [
+    {
+     "unit_price_cents": 1234,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 5,
+     "quantity": "1.000",
+     "taxes": []
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 2473,
+     "discount_cents": 2473,
+     "tax_cents": 0,
+     "total_cents": 0,
+     "rounding_cents": 0,
+     "amount_due_cents": 0
+    },
+    "lines": [
+     {
+      "gross_cents": 2468,
+      "discount_cents": 2468,
+      "tax_cents": 0,
+      "line_total_cents": 0,
+      "taxes_cents": [
+       0
+      ]
+     },
+     {
+      "gross_cents": 5,
+      "discount_cents": 5,
+      "tax_cents": 0,
+      "line_total_cents": 0,
+      "taxes_cents": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "cart discount split with remainders",
+   "has_cash": false,
+   "cart_discount": {
+    "type": "fixed",
+    "value": 100
+   },
+   "lines": [
+    {
+     "unit_price_cents": 100,
+     "quantity": "1.000",
+     "taxes": []
+    },
+    {
+     "unit_price_cents": 100,
+     "quantity": "1.000",
+     "taxes": []
+    },
+    {
+     "unit_price_cents": 100,
+     "quantity": "1.000",
+     "taxes": []
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 300,
+     "discount_cents": 100,
+     "tax_cents": 0,
+     "total_cents": 200,
+     "rounding_cents": 0,
+     "amount_due_cents": 200
+    },
+    "lines": [
+     {
+      "gross_cents": 100,
+      "discount_cents": 34,
+      "tax_cents": 0,
+      "line_total_cents": 66,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 100,
+      "discount_cents": 33,
+      "tax_cents": 0,
+      "line_total_cents": 67,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 100,
+      "discount_cents": 33,
+      "tax_cents": 0,
+      "line_total_cents": 67,
+      "taxes_cents": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "mixed inclusive and exclusive on one line",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 51250,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 102500,
+     "discount_cents": 0,
+     "tax_cents": 20500,
+     "total_cents": 120500,
+     "rounding_cents": 0,
+     "amount_due_cents": 120500
+    },
+    "lines": [
+     {
+      "gross_cents": 102500,
+      "discount_cents": 0,
+      "tax_cents": 20500,
+      "line_total_cents": 120500,
+      "taxes_cents": [
+       2500,
+       18000
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "two inclusive rates",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 12050,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 12050,
+     "discount_cents": 0,
+     "tax_cents": 2050,
+     "total_cents": 12050,
+     "rounding_cents": 0,
+     "amount_due_cents": 12050
+    },
+    "lines": [
+     {
+      "gross_cents": 12050,
+      "discount_cents": 0,
+      "tax_cents": 2050,
+      "line_total_cents": 12050,
+      "taxes_cents": [
+       250,
+       1800
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "cash rounding half up at 50 cents",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 150,
+     "quantity": "1.000",
+     "taxes": []
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 150,
+     "discount_cents": 0,
+     "tax_cents": 0,
+     "total_cents": 150,
+     "rounding_cents": 50,
+     "amount_due_cents": 200
+    },
+    "lines": [
+     {
+      "gross_cents": 150,
+      "discount_cents": 0,
+      "tax_cents": 0,
+      "line_total_cents": 150,
+      "taxes_cents": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #1",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 256,
+     "quantity": "3.000",
+     "taxes": []
+    },
+    {
+     "unit_price_cents": 43240,
+     "quantity": "1.434",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "percent",
+    "value": 1000
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 62774,
+     "discount_cents": 6277,
+     "tax_cents": 9695,
+     "total_cents": 57679,
+     "rounding_cents": 21,
+     "amount_due_cents": 57700
+    },
+    "lines": [
+     {
+      "gross_cents": 768,
+      "discount_cents": 77,
+      "tax_cents": 0,
+      "line_total_cents": 691,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 62006,
+      "discount_cents": 6200,
+      "tax_cents": 9695,
+      "line_total_cents": 56988,
+      "taxes_cents": [
+       8513,
+       1182
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #2",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 95213,
+     "quantity": "8.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 374,
+     "quantity": "2.178",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1777915,
+     "quantity": "2.791",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1455752,
+     "quantity": "3.255",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 5000
+     }
+    },
+    {
+     "unit_price_cents": 36364,
+     "quantity": "1.908",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 10532536,
+     "discount_cents": 2369237,
+     "tax_cents": 1207498,
+     "total_cents": 8179584,
+     "rounding_cents": 16,
+     "amount_due_cents": 8179600
+    },
+    "lines": [
+     {
+      "gross_cents": 761704,
+      "discount_cents": 0,
+      "tax_cents": 132330,
+      "line_total_cents": 777842,
+      "taxes_cents": [
+       116192,
+       16138
+      ]
+     },
+     {
+      "gross_cents": 815,
+      "discount_cents": 0,
+      "tax_cents": 147,
+      "line_total_cents": 962,
+      "taxes_cents": [
+       147
+      ]
+     },
+     {
+      "gross_cents": 4962161,
+      "discount_cents": 0,
+      "tax_cents": 756940,
+      "line_total_cents": 4962161,
+      "taxes_cents": [
+       756940
+      ]
+     },
+     {
+      "gross_cents": 4738473,
+      "discount_cents": 2369237,
+      "tax_cents": 309031,
+      "line_total_cents": 2369236,
+      "taxes_cents": [
+       309031
+      ]
+     },
+     {
+      "gross_cents": 69383,
+      "discount_cents": 0,
+      "tax_cents": 9050,
+      "line_total_cents": 69383,
+      "taxes_cents": [
+       9050
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #3",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 47,
+     "quantity": "10.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 5000
+     }
+    },
+    {
+     "unit_price_cents": 44550,
+     "quantity": "12.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 262,
+     "quantity": "12.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "percent",
+    "value": 500
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 538214,
+     "discount_cents": 27134,
+     "tax_cents": 87043,
+     "total_cents": 511693,
+     "rounding_cents": 7,
+     "amount_due_cents": 511700
+    },
+    "lines": [
+     {
+      "gross_cents": 470,
+      "discount_cents": 247,
+      "tax_cents": 29,
+      "line_total_cents": 223,
+      "taxes_cents": [
+       29
+      ]
+     },
+     {
+      "gross_cents": 534600,
+      "discount_cents": 26730,
+      "tax_cents": 86401,
+      "line_total_cents": 507870,
+      "taxes_cents": [
+       10537,
+       75864
+      ]
+     },
+     {
+      "gross_cents": 3144,
+      "discount_cents": 157,
+      "tax_cents": 613,
+      "line_total_cents": 3600,
+      "taxes_cents": [
+       75,
+       538
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #4",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 87086,
+     "quantity": "12.000",
+     "taxes": []
+    }
+   ],
+   "cart_discount": {
+    "type": "percent",
+    "value": 1000
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 1045032,
+     "discount_cents": 104503,
+     "tax_cents": 0,
+     "total_cents": 940529,
+     "rounding_cents": 0,
+     "amount_due_cents": 940529
+    },
+    "lines": [
+     {
+      "gross_cents": 1045032,
+      "discount_cents": 104503,
+      "tax_cents": 0,
+      "line_total_cents": 940529,
+      "taxes_cents": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #5",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 75977,
+     "quantity": "12.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 13539,
+     "quantity": "0.536",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 2338960,
+     "quantity": "3.599",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 198,
+     "quantity": "3.237",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 43663,
+     "quantity": "2.404",
+     "taxes": [],
+     "discount": {
+      "type": "fixed",
+      "value": 257
+     }
+    },
+    {
+     "unit_price_cents": 37936,
+     "quantity": "3.188",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "fixed",
+      "value": 2123
+     }
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 9563445,
+     "discount_cents": 2380,
+     "tax_cents": 1621029,
+     "total_cents": 9739696,
+     "rounding_cents": 4,
+     "amount_due_cents": 9739700
+    },
+    "lines": [
+     {
+      "gross_cents": 911724,
+      "discount_cents": 0,
+      "tax_cents": 139077,
+      "line_total_cents": 911724,
+      "taxes_cents": [
+       139077
+      ]
+     },
+     {
+      "gross_cents": 7257,
+      "discount_cents": 0,
+      "tax_cents": 1261,
+      "line_total_cents": 7411,
+      "taxes_cents": [
+       1107,
+       154
+      ]
+     },
+     {
+      "gross_cents": 8417917,
+      "discount_cents": 0,
+      "tax_cents": 1462435,
+      "line_total_cents": 8596263,
+      "taxes_cents": [
+       1284089,
+       178346
+      ]
+     },
+     {
+      "gross_cents": 641,
+      "discount_cents": 0,
+      "tax_cents": 131,
+      "line_total_cents": 772,
+      "taxes_cents": [
+       16,
+       115
+      ]
+     },
+     {
+      "gross_cents": 104966,
+      "discount_cents": 257,
+      "tax_cents": 0,
+      "line_total_cents": 104709,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 120940,
+      "discount_cents": 2123,
+      "tax_cents": 18125,
+      "line_total_cents": 118817,
+      "taxes_cents": [
+       18125
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #6",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 44168,
+     "quantity": "5.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 37685,
+     "quantity": "10.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 597690,
+     "discount_cents": 0,
+     "tax_cents": 94275,
+     "total_cents": 605674,
+     "rounding_cents": 26,
+     "amount_due_cents": 605700
+    },
+    "lines": [
+     {
+      "gross_cents": 220840,
+      "discount_cents": 0,
+      "tax_cents": 28805,
+      "line_total_cents": 220840,
+      "taxes_cents": [
+       28805
+      ]
+     },
+     {
+      "gross_cents": 376850,
+      "discount_cents": 0,
+      "tax_cents": 65470,
+      "line_total_cents": 384834,
+      "taxes_cents": [
+       57486,
+       7984
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #7",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 15,
+     "quantity": "2.931",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 879240,
+     "quantity": "3.422",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 51064,
+     "quantity": "3.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 500
+     }
+    },
+    {
+     "unit_price_cents": 60517,
+     "quantity": "8.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1443222,
+     "quantity": "6.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 12305463,
+     "discount_cents": 7660,
+     "tax_cents": 2176859,
+     "total_cents": 13866740,
+     "rounding_cents": 0,
+     "amount_due_cents": 13866740
+    },
+    "lines": [
+     {
+      "gross_cents": 44,
+      "discount_cents": 0,
+      "tax_cents": 7,
+      "line_total_cents": 44,
+      "taxes_cents": [
+       1,
+       6
+      ]
+     },
+     {
+      "gross_cents": 3008759,
+      "discount_cents": 0,
+      "tax_cents": 511864,
+      "line_total_cents": 3008759,
+      "taxes_cents": [
+       62422,
+       449442
+      ]
+     },
+     {
+      "gross_cents": 153192,
+      "discount_cents": 7660,
+      "tax_cents": 22200,
+      "line_total_cents": 145532,
+      "taxes_cents": [
+       22200
+      ]
+     },
+     {
+      "gross_cents": 484136,
+      "discount_cents": 0,
+      "tax_cents": 84108,
+      "line_total_cents": 494393,
+      "taxes_cents": [
+       73851,
+       10257
+      ]
+     },
+     {
+      "gross_cents": 8659332,
+      "discount_cents": 0,
+      "tax_cents": 1558680,
+      "line_total_cents": 10218012,
+      "taxes_cents": [
+       1558680
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #8",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 180,
+     "quantity": "7.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 40753,
+     "quantity": "0.711",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 5000
+     }
+    },
+    {
+     "unit_price_cents": 755983,
+     "quantity": "12.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "fixed",
+    "value": 19563
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 9102031,
+     "discount_cents": 34051,
+     "tax_cents": 1182780,
+     "total_cents": 9067980,
+     "rounding_cents": 0,
+     "amount_due_cents": 9067980
+    },
+    "lines": [
+     {
+      "gross_cents": 1260,
+      "discount_cents": 3,
+      "tax_cents": 164,
+      "line_total_cents": 1257,
+      "taxes_cents": [
+       164
+      ]
+     },
+     {
+      "gross_cents": 28975,
+      "discount_cents": 14519,
+      "tax_cents": 1886,
+      "line_total_cents": 14456,
+      "taxes_cents": [
+       1886
+      ]
+     },
+     {
+      "gross_cents": 9071796,
+      "discount_cents": 19529,
+      "tax_cents": 1180730,
+      "line_total_cents": 9052267,
+      "taxes_cents": [
+       1180730
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #9",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 60,
+     "quantity": "1.109",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 67,
+     "discount_cents": 0,
+     "tax_cents": 12,
+     "total_cents": 79,
+     "rounding_cents": 0,
+     "amount_due_cents": 79
+    },
+    "lines": [
+     {
+      "gross_cents": 67,
+      "discount_cents": 0,
+      "tax_cents": 12,
+      "line_total_cents": 79,
+      "taxes_cents": [
+       12
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #10",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 80631,
+     "quantity": "5.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 718094,
+     "quantity": "4.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ],
+     "discount": {
+      "type": "fixed",
+      "value": 708
+     }
+    },
+    {
+     "unit_price_cents": 2440890,
+     "quantity": "4.937",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 2118707,
+     "quantity": "11.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1273513,
+     "quantity": "7.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 782,
+     "quantity": "7.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "fixed",
+    "value": 4794
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 47552047,
+     "discount_cents": 5502,
+     "tax_cents": 6688730,
+     "total_cents": 47607379,
+     "rounding_cents": 21,
+     "amount_due_cents": 47607400
+    },
+    "lines": [
+     {
+      "gross_cents": 403155,
+      "discount_cents": 41,
+      "tax_cents": 61492,
+      "line_total_cents": 403114,
+      "taxes_cents": [
+       61492
+      ]
+     },
+     {
+      "gross_cents": 2872376,
+      "discount_cents": 997,
+      "tax_cents": 498841,
+      "line_total_cents": 2932213,
+      "taxes_cents": [
+       438007,
+       60834
+      ]
+     },
+     {
+      "gross_cents": 12050674,
+      "discount_cents": 1215,
+      "tax_cents": 1571669,
+      "line_total_cents": 12049459,
+      "taxes_cents": [
+       1571669
+      ]
+     },
+     {
+      "gross_cents": 23305777,
+      "discount_cents": 2350,
+      "tax_cents": 3039577,
+      "line_total_cents": 23303427,
+      "taxes_cents": [
+       3039577
+      ]
+     },
+     {
+      "gross_cents": 8914591,
+      "discount_cents": 899,
+      "tax_cents": 1516437,
+      "line_total_cents": 8913692,
+      "taxes_cents": [
+       184931,
+       1331506
+      ]
+     },
+     {
+      "gross_cents": 5474,
+      "discount_cents": 0,
+      "tax_cents": 714,
+      "line_total_cents": 5474,
+      "taxes_cents": [
+       714
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #11",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 507,
+     "quantity": "11.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 2410089,
+     "quantity": "9.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 985,
+     "quantity": "1.641",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 1250
+     }
+    },
+    {
+     "unit_price_cents": 457310,
+     "quantity": "7.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 220,
+     "quantity": "12.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 2164139,
+     "quantity": "5.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 35722499,
+     "discount_cents": 202,
+     "tax_cents": 5734841,
+     "total_cents": 39627472,
+     "rounding_cents": 28,
+     "amount_due_cents": 39627500
+    },
+    "lines": [
+     {
+      "gross_cents": 5577,
+      "discount_cents": 0,
+      "tax_cents": 727,
+      "line_total_cents": 5577,
+      "taxes_cents": [
+       727
+      ]
+     },
+     {
+      "gross_cents": 21690801,
+      "discount_cents": 0,
+      "tax_cents": 3904344,
+      "line_total_cents": 25595145,
+      "taxes_cents": [
+       3904344
+      ]
+     },
+     {
+      "gross_cents": 1616,
+      "discount_cents": 202,
+      "tax_cents": 290,
+      "line_total_cents": 1704,
+      "taxes_cents": [
+       35,
+       255
+      ]
+     },
+     {
+      "gross_cents": 3201170,
+      "discount_cents": 0,
+      "tax_cents": 417544,
+      "line_total_cents": 3201170,
+      "taxes_cents": [
+       417544
+      ]
+     },
+     {
+      "gross_cents": 2640,
+      "discount_cents": 0,
+      "tax_cents": 541,
+      "line_total_cents": 3181,
+      "taxes_cents": [
+       66,
+       475
+      ]
+     },
+     {
+      "gross_cents": 10820695,
+      "discount_cents": 0,
+      "tax_cents": 1411395,
+      "line_total_cents": 10820695,
+      "taxes_cents": [
+       1411395
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #12",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 309502,
+     "quantity": "12.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 500
+     }
+    },
+    {
+     "unit_price_cents": 99617,
+     "quantity": "11.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 4809811,
+     "discount_cents": 185701,
+     "tax_cents": 767408,
+     "total_cents": 4624110,
+     "rounding_cents": -10,
+     "amount_due_cents": 4624100
+    },
+    "lines": [
+     {
+      "gross_cents": 3714024,
+      "discount_cents": 185701,
+      "tax_cents": 600254,
+      "line_total_cents": 3528323,
+      "taxes_cents": [
+       73202,
+       527052
+      ]
+     },
+     {
+      "gross_cents": 1095787,
+      "discount_cents": 0,
+      "tax_cents": 167154,
+      "line_total_cents": 1095787,
+      "taxes_cents": [
+       167154
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #13",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 647,
+     "quantity": "3.393",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 1250
+     }
+    },
+    {
+     "unit_price_cents": 14511,
+     "quantity": "1.462",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 23410,
+     "discount_cents": 274,
+     "tax_cents": 3060,
+     "total_cents": 23136,
+     "rounding_cents": 0,
+     "amount_due_cents": 23136
+    },
+    "lines": [
+     {
+      "gross_cents": 2195,
+      "discount_cents": 274,
+      "tax_cents": 293,
+      "line_total_cents": 1921,
+      "taxes_cents": [
+       293
+      ]
+     },
+     {
+      "gross_cents": 21215,
+      "discount_cents": 0,
+      "tax_cents": 2767,
+      "line_total_cents": 21215,
+      "taxes_cents": [
+       2767
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #14",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 2435976,
+     "quantity": "8.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1488693,
+     "quantity": "10.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 1250
+     }
+    },
+    {
+     "unit_price_cents": 1130165,
+     "quantity": "7.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 77883,
+     "quantity": "2.070",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 10222,
+     "quantity": "4.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 42487999,
+     "discount_cents": 1860866,
+     "tax_cents": 5902013,
+     "total_cents": 42281969,
+     "rounding_cents": 31,
+     "amount_due_cents": 42282000
+    },
+    "lines": [
+     {
+      "gross_cents": 19487808,
+      "discount_cents": 0,
+      "tax_cents": 2541888,
+      "line_total_cents": 19487808,
+      "taxes_cents": [
+       2541888
+      ]
+     },
+     {
+      "gross_cents": 14886930,
+      "discount_cents": 1860866,
+      "tax_cents": 1699052,
+      "line_total_cents": 13026064,
+      "taxes_cents": [
+       1699052
+      ]
+     },
+     {
+      "gross_cents": 7911155,
+      "discount_cents": 0,
+      "tax_cents": 1621787,
+      "line_total_cents": 9532942,
+      "taxes_cents": [
+       197779,
+       1424008
+      ]
+     },
+     {
+      "gross_cents": 161218,
+      "discount_cents": 0,
+      "tax_cents": 33049,
+      "line_total_cents": 194267,
+      "taxes_cents": [
+       4030,
+       29019
+      ]
+     },
+     {
+      "gross_cents": 40888,
+      "discount_cents": 0,
+      "tax_cents": 6237,
+      "line_total_cents": 40888,
+      "taxes_cents": [
+       6237
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #15",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 22682,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "percent",
+    "value": 1500
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 22682,
+     "discount_cents": 3402,
+     "tax_cents": 3349,
+     "total_cents": 19688,
+     "rounding_cents": 12,
+     "amount_due_cents": 19700
+    },
+    "lines": [
+     {
+      "gross_cents": 22682,
+      "discount_cents": 3402,
+      "tax_cents": 3349,
+      "line_total_cents": 19688,
+      "taxes_cents": [
+       2941,
+       408
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #16",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 15001,
+     "quantity": "4.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 505,
+     "quantity": "12.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 500
+     }
+    },
+    {
+     "unit_price_cents": 62418,
+     "quantity": "3.711",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 628793,
+     "quantity": "4.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 2812869,
+     "discount_cents": 303,
+     "tax_cents": 478346,
+     "total_cents": 2867125,
+     "rounding_cents": 0,
+     "amount_due_cents": 2867125
+    },
+    "lines": [
+     {
+      "gross_cents": 60004,
+      "discount_cents": 0,
+      "tax_cents": 10424,
+      "line_total_cents": 61275,
+      "taxes_cents": [
+       9153,
+       1271
+      ]
+     },
+     {
+      "gross_cents": 6060,
+      "discount_cents": 303,
+      "tax_cents": 751,
+      "line_total_cents": 5757,
+      "taxes_cents": [
+       751
+      ]
+     },
+     {
+      "gross_cents": 231633,
+      "discount_cents": 0,
+      "tax_cents": 30213,
+      "line_total_cents": 231633,
+      "taxes_cents": [
+       30213
+      ]
+     },
+     {
+      "gross_cents": 2515172,
+      "discount_cents": 0,
+      "tax_cents": 436958,
+      "line_total_cents": 2568460,
+      "taxes_cents": [
+       383670,
+       53288
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #17",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 87667,
+     "quantity": "6.000",
+     "taxes": []
+    },
+    {
+     "unit_price_cents": 1009628,
+     "quantity": "2.611",
+     "taxes": []
+    },
+    {
+     "unit_price_cents": 1528167,
+     "quantity": "4.191",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1932303,
+     "quantity": "3.991",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 65258,
+     "quantity": "11.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "percent",
+    "value": 1500
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 17996348,
+     "discount_cents": 2699452,
+     "tax_cents": 2168739,
+     "total_cents": 15435774,
+     "rounding_cents": 26,
+     "amount_due_cents": 15435800
+    },
+    "lines": [
+     {
+      "gross_cents": 526002,
+      "discount_cents": 78900,
+      "tax_cents": 0,
+      "line_total_cents": 447102,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 2636139,
+      "discount_cents": 395421,
+      "tax_cents": 0,
+      "line_total_cents": 2240718,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 6404548,
+      "discount_cents": 960682,
+      "tax_cents": 926135,
+      "line_total_cents": 5443866,
+      "taxes_cents": [
+       112943,
+       813192
+      ]
+     },
+     {
+      "gross_cents": 7711821,
+      "discount_cents": 1156773,
+      "tax_cents": 1138801,
+      "line_total_cents": 6693926,
+      "taxes_cents": [
+       999923,
+       138878
+      ]
+     },
+     {
+      "gross_cents": 717838,
+      "discount_cents": 107676,
+      "tax_cents": 103803,
+      "line_total_cents": 610162,
+      "taxes_cents": [
+       12659,
+       91144
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #18",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 87001,
+     "quantity": "2.000",
+     "taxes": []
+    },
+    {
+     "unit_price_cents": 16241,
+     "quantity": "10.000",
+     "taxes": []
+    },
+    {
+     "unit_price_cents": 11040,
+     "quantity": "11.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 457852,
+     "discount_cents": 0,
+     "tax_cents": 24895,
+     "total_cents": 482747,
+     "rounding_cents": -47,
+     "amount_due_cents": 482700
+    },
+    "lines": [
+     {
+      "gross_cents": 174002,
+      "discount_cents": 0,
+      "tax_cents": 0,
+      "line_total_cents": 174002,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 162410,
+      "discount_cents": 0,
+      "tax_cents": 0,
+      "line_total_cents": 162410,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 121440,
+      "discount_cents": 0,
+      "tax_cents": 24895,
+      "line_total_cents": 146335,
+      "taxes_cents": [
+       3036,
+       21859
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #19",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 2261203,
+     "quantity": "4.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 94618,
+     "quantity": "3.000",
+     "taxes": [],
+     "discount": {
+      "type": "fixed",
+      "value": 870
+     }
+    },
+    {
+     "unit_price_cents": 170,
+     "quantity": "3.882",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 559,
+     "quantity": "2.773",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 786553,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 914,
+     "quantity": "12.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 10914950,
+     "discount_cents": 870,
+     "tax_cents": 1841224,
+     "total_cents": 11105953,
+     "rounding_cents": 47,
+     "amount_due_cents": 11106000
+    },
+    "lines": [
+     {
+      "gross_cents": 9044812,
+      "discount_cents": 0,
+      "tax_cents": 1571344,
+      "line_total_cents": 9236439,
+      "taxes_cents": [
+       1379717,
+       191627
+      ]
+     },
+     {
+      "gross_cents": 283854,
+      "discount_cents": 870,
+      "tax_cents": 0,
+      "line_total_cents": 282984,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 660,
+      "discount_cents": 0,
+      "tax_cents": 115,
+      "line_total_cents": 674,
+      "taxes_cents": [
+       101,
+       14
+      ]
+     },
+     {
+      "gross_cents": 1550,
+      "discount_cents": 0,
+      "tax_cents": 236,
+      "line_total_cents": 1550,
+      "taxes_cents": [
+       236
+      ]
+     },
+     {
+      "gross_cents": 1573106,
+      "discount_cents": 0,
+      "tax_cents": 267624,
+      "line_total_cents": 1573106,
+      "taxes_cents": [
+       32637,
+       234987
+      ]
+     },
+     {
+      "gross_cents": 10968,
+      "discount_cents": 0,
+      "tax_cents": 1905,
+      "line_total_cents": 11200,
+      "taxes_cents": [
+       1673,
+       232
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #20",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 22,
+     "quantity": "7.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1179416,
+     "quantity": "2.767",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 3333
+     }
+    },
+    {
+     "unit_price_cents": 64,
+     "quantity": "4.207",
+     "taxes": []
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 3263867,
+     "discount_cents": 1087706,
+     "tax_cents": 331918,
+     "total_cents": 2176164,
+     "rounding_cents": 36,
+     "amount_due_cents": 2176200
+    },
+    "lines": [
+     {
+      "gross_cents": 154,
+      "discount_cents": 0,
+      "tax_cents": 26,
+      "line_total_cents": 157,
+      "taxes_cents": [
+       23,
+       3
+      ]
+     },
+     {
+      "gross_cents": 3263444,
+      "discount_cents": 1087706,
+      "tax_cents": 331892,
+      "line_total_cents": 2175738,
+      "taxes_cents": [
+       331892
+      ]
+     },
+     {
+      "gross_cents": 269,
+      "discount_cents": 0,
+      "tax_cents": 0,
+      "line_total_cents": 269,
+      "taxes_cents": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #21",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 2191955,
+     "quantity": "6.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 13151730,
+     "discount_cents": 0,
+     "tax_cents": 2696104,
+     "total_cents": 15847834,
+     "rounding_cents": 0,
+     "amount_due_cents": 15847834
+    },
+    "lines": [
+     {
+      "gross_cents": 13151730,
+      "discount_cents": 0,
+      "tax_cents": 2696104,
+      "line_total_cents": 15847834,
+      "taxes_cents": [
+       328793,
+       2367311
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #22",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 74999,
+     "quantity": "2.755",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 431,
+     "quantity": "4.370",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 26941,
+     "quantity": "1.666",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1273373,
+     "quantity": "0.386",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 9723,
+     "quantity": "3.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 6809,
+     "quantity": "0.471",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 777287,
+     "discount_cents": 0,
+     "tax_cents": 129663,
+     "total_cents": 786528,
+     "rounding_cents": 0,
+     "amount_due_cents": 786528
+    },
+    "lines": [
+     {
+      "gross_cents": 206622,
+      "discount_cents": 0,
+      "tax_cents": 31519,
+      "line_total_cents": 206622,
+      "taxes_cents": [
+       31519
+      ]
+     },
+     {
+      "gross_cents": 1883,
+      "discount_cents": 0,
+      "tax_cents": 327,
+      "line_total_cents": 1923,
+      "taxes_cents": [
+       287,
+       40
+      ]
+     },
+     {
+      "gross_cents": 44884,
+      "discount_cents": 0,
+      "tax_cents": 9201,
+      "line_total_cents": 54085,
+      "taxes_cents": [
+       1122,
+       8079
+      ]
+     },
+     {
+      "gross_cents": 491522,
+      "discount_cents": 0,
+      "tax_cents": 83620,
+      "line_total_cents": 491522,
+      "taxes_cents": [
+       10198,
+       73422
+      ]
+     },
+     {
+      "gross_cents": 29169,
+      "discount_cents": 0,
+      "tax_cents": 4450,
+      "line_total_cents": 29169,
+      "taxes_cents": [
+       4450
+      ]
+     },
+     {
+      "gross_cents": 3207,
+      "discount_cents": 0,
+      "tax_cents": 546,
+      "line_total_cents": 3207,
+      "taxes_cents": [
+       67,
+       479
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #23",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 196,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "fixed",
+    "value": 1083
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 196,
+     "discount_cents": 196,
+     "tax_cents": 0,
+     "total_cents": 0,
+     "rounding_cents": 0,
+     "amount_due_cents": 0
+    },
+    "lines": [
+     {
+      "gross_cents": 196,
+      "discount_cents": 196,
+      "tax_cents": 0,
+      "line_total_cents": 0,
+      "taxes_cents": [
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #24",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 91,
+     "quantity": "3.000",
+     "taxes": []
+    },
+    {
+     "unit_price_cents": 720,
+     "quantity": "11.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 248,
+     "quantity": "7.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 80028,
+     "quantity": "5.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 1000
+     }
+    },
+    {
+     "unit_price_cents": 116,
+     "quantity": "8.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "fixed",
+      "value": 374
+     }
+    },
+    {
+     "unit_price_cents": 41736,
+     "quantity": "2.392",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 3333
+     }
+    }
+   ],
+   "cart_discount": {
+    "type": "percent",
+    "value": 250
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 510830,
+     "discount_cents": 84591,
+     "tax_cents": 76003,
+     "total_cents": 447145,
+     "rounding_cents": 0,
+     "amount_due_cents": 447145
+    },
+    "lines": [
+     {
+      "gross_cents": 273,
+      "discount_cents": 7,
+      "tax_cents": 0,
+      "line_total_cents": 266,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 7920,
+      "discount_cents": 198,
+      "tax_cents": 1342,
+      "line_total_cents": 7886,
+      "taxes_cents": [
+       1178,
+       164
+      ]
+     },
+     {
+      "gross_cents": 1736,
+      "discount_cents": 43,
+      "tax_cents": 288,
+      "line_total_cents": 1693,
+      "taxes_cents": [
+       35,
+       253
+      ]
+     },
+     {
+      "gross_cents": 400140,
+      "discount_cents": 49017,
+      "tax_cents": 61000,
+      "line_total_cents": 358562,
+      "taxes_cents": [
+       53561,
+       7439
+      ]
+     },
+     {
+      "gross_cents": 928,
+      "discount_cents": 388,
+      "tax_cents": 70,
+      "line_total_cents": 540,
+      "taxes_cents": [
+       70
+      ]
+     },
+     {
+      "gross_cents": 99833,
+      "discount_cents": 34938,
+      "tax_cents": 13303,
+      "line_total_cents": 78198,
+      "taxes_cents": [
+       1622,
+       11681
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #25",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 20999,
+     "quantity": "1.833",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 20731,
+     "quantity": "6.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 91319,
+     "quantity": "8.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 15804,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 5000
+     }
+    },
+    {
+     "unit_price_cents": 39142,
+     "quantity": "7.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 3333
+     }
+    },
+    {
+     "unit_price_cents": 89,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 1199209,
+     "discount_cents": 107126,
+     "tax_cents": 174108,
+     "total_cents": 1102612,
+     "rounding_cents": -12,
+     "amount_due_cents": 1102600
+    },
+    "lines": [
+     {
+      "gross_cents": 38491,
+      "discount_cents": 0,
+      "tax_cents": 7890,
+      "line_total_cents": 46381,
+      "taxes_cents": [
+       962,
+       6928
+      ]
+     },
+     {
+      "gross_cents": 124386,
+      "discount_cents": 0,
+      "tax_cents": 21609,
+      "line_total_cents": 127021,
+      "taxes_cents": [
+       18974,
+       2635
+      ]
+     },
+     {
+      "gross_cents": 730552,
+      "discount_cents": 0,
+      "tax_cents": 111440,
+      "line_total_cents": 730552,
+      "taxes_cents": [
+       111440
+      ]
+     },
+     {
+      "gross_cents": 31608,
+      "discount_cents": 15804,
+      "tax_cents": 2061,
+      "line_total_cents": 15804,
+      "taxes_cents": [
+       2061
+      ]
+     },
+     {
+      "gross_cents": 273994,
+      "discount_cents": 91322,
+      "tax_cents": 31077,
+      "line_total_cents": 182672,
+      "taxes_cents": [
+       3790,
+       27287
+      ]
+     },
+     {
+      "gross_cents": 178,
+      "discount_cents": 0,
+      "tax_cents": 31,
+      "line_total_cents": 182,
+      "taxes_cents": [
+       27,
+       4
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #26",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 395,
+     "quantity": "9.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 786,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "fixed",
+      "value": 853
+     }
+    },
+    {
+     "unit_price_cents": 847769,
+     "quantity": "1.528",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 500
+     }
+    },
+    {
+     "unit_price_cents": 638,
+     "quantity": "8.000",
+     "taxes": [],
+     "discount": {
+      "type": "percent",
+      "value": 1250
+     }
+    },
+    {
+     "unit_price_cents": 878,
+     "quantity": "4.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "percent",
+    "value": 1500
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 1308348,
+     "discount_cents": 252517,
+     "tax_cents": 160570,
+     "total_cents": 1056443,
+     "rounding_cents": -43,
+     "amount_due_cents": 1056400
+    },
+    "lines": [
+     {
+      "gross_cents": 3555,
+      "discount_cents": 533,
+      "tax_cents": 394,
+      "line_total_cents": 3022,
+      "taxes_cents": [
+       394
+      ]
+     },
+     {
+      "gross_cents": 786,
+      "discount_cents": 786,
+      "tax_cents": 0,
+      "line_total_cents": 0,
+      "taxes_cents": [
+       0,
+       0
+      ]
+     },
+     {
+      "gross_cents": 1295391,
+      "discount_cents": 249363,
+      "tax_cents": 159564,
+      "line_total_cents": 1046028,
+      "taxes_cents": [
+       159564
+      ]
+     },
+     {
+      "gross_cents": 5104,
+      "discount_cents": 1308,
+      "tax_cents": 0,
+      "line_total_cents": 3796,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 3512,
+      "discount_cents": 527,
+      "tax_cents": 612,
+      "line_total_cents": 3597,
+      "taxes_cents": [
+       75,
+       537
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #27",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 264,
+     "quantity": "4.594",
+     "taxes": []
+    },
+    {
+     "unit_price_cents": 833,
+     "quantity": "1.448",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 2419,
+     "discount_cents": 0,
+     "tax_cents": 205,
+     "total_cents": 2419,
+     "rounding_cents": -19,
+     "amount_due_cents": 2400
+    },
+    "lines": [
+     {
+      "gross_cents": 1213,
+      "discount_cents": 0,
+      "tax_cents": 0,
+      "line_total_cents": 1213,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 1206,
+      "discount_cents": 0,
+      "tax_cents": 205,
+      "line_total_cents": 1206,
+      "taxes_cents": [
+       25,
+       180
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #28",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 29529,
+     "quantity": "7.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1123741,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1217393,
+     "quantity": "4.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 502306,
+     "quantity": "3.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "fixed",
+      "value": 1708
+     }
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 7706934,
+     "discount_cents": 1708,
+     "tax_cents": 1172699,
+     "total_cents": 7747601,
+     "rounding_cents": -1,
+     "amount_due_cents": 7747600
+    },
+    "lines": [
+     {
+      "gross_cents": 206703,
+      "discount_cents": 0,
+      "tax_cents": 42375,
+      "line_total_cents": 249078,
+      "taxes_cents": [
+       5168,
+       37207
+      ]
+     },
+     {
+      "gross_cents": 1123741,
+      "discount_cents": 0,
+      "tax_cents": 191176,
+      "line_total_cents": 1123741,
+      "taxes_cents": [
+       23314,
+       167862
+      ]
+     },
+     {
+      "gross_cents": 4869572,
+      "discount_cents": 0,
+      "tax_cents": 742816,
+      "line_total_cents": 4869572,
+      "taxes_cents": [
+       742816
+      ]
+     },
+     {
+      "gross_cents": 1506918,
+      "discount_cents": 1708,
+      "tax_cents": 196332,
+      "line_total_cents": 1505210,
+      "taxes_cents": [
+       196332
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #29",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 1445770,
+     "quantity": "11.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "percent",
+    "value": 500
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 15903470,
+     "discount_cents": 795174,
+     "tax_cents": 3097200,
+     "total_cents": 18205496,
+     "rounding_cents": 4,
+     "amount_due_cents": 18205500
+    },
+    "lines": [
+     {
+      "gross_cents": 15903470,
+      "discount_cents": 795174,
+      "tax_cents": 3097200,
+      "line_total_cents": 18205496,
+      "taxes_cents": [
+       377707,
+       2719493
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #30",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 2041077,
+     "quantity": "6.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "fixed",
+      "value": 4054
+     }
+    },
+    {
+     "unit_price_cents": 94734,
+     "quantity": "4.982",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "percent",
+    "value": 500
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 12718427,
+     "discount_cents": 639773,
+     "tax_cents": 2059303,
+     "total_cents": 12159360,
+     "rounding_cents": 40,
+     "amount_due_cents": 12159400
+    },
+    "lines": [
+     {
+      "gross_cents": 12246462,
+      "discount_cents": 616175,
+      "tax_cents": 1978597,
+      "line_total_cents": 11630287,
+      "taxes_cents": [
+       241292,
+       1737305
+      ]
+     },
+     {
+      "gross_cents": 471965,
+      "discount_cents": 23598,
+      "tax_cents": 80706,
+      "line_total_cents": 529073,
+      "taxes_cents": [
+       80706
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #31",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 14115,
+     "quantity": "2.977",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 347,
+     "quantity": "0.283",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "fixed",
+      "value": 1059
+     }
+    },
+    {
+     "unit_price_cents": 34924,
+     "quantity": "10.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 25954,
+     "quantity": "4.874",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "fixed",
+    "value": 12683
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 517858,
+     "discount_cents": 12781,
+     "tax_cents": 90913,
+     "total_cents": 595990,
+     "rounding_cents": 10,
+     "amount_due_cents": 596000
+    },
+    "lines": [
+     {
+      "gross_cents": 42020,
+      "discount_cents": 1029,
+      "tax_cents": 7378,
+      "line_total_cents": 48369,
+      "taxes_cents": [
+       7378
+      ]
+     },
+     {
+      "gross_cents": 98,
+      "discount_cents": 98,
+      "tax_cents": 0,
+      "line_total_cents": 0,
+      "taxes_cents": [
+       0,
+       0
+      ]
+     },
+     {
+      "gross_cents": 349240,
+      "discount_cents": 8555,
+      "tax_cents": 61323,
+      "line_total_cents": 402008,
+      "taxes_cents": [
+       61323
+      ]
+     },
+     {
+      "gross_cents": 126500,
+      "discount_cents": 3099,
+      "tax_cents": 22212,
+      "line_total_cents": 145613,
+      "taxes_cents": [
+       22212
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #32",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 1077982,
+     "quantity": "8.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 5000
+     }
+    },
+    {
+     "unit_price_cents": 531,
+     "quantity": "12.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 4154,
+     "quantity": "5.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 48,
+     "quantity": "7.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 8651334,
+     "discount_cents": 4311928,
+     "tax_cents": 566957,
+     "total_cents": 4340719,
+     "rounding_cents": -19,
+     "amount_due_cents": 4340700
+    },
+    "lines": [
+     {
+      "gross_cents": 8623856,
+      "discount_cents": 4311928,
+      "tax_cents": 562425,
+      "line_total_cents": 4311928,
+      "taxes_cents": [
+       562425
+      ]
+     },
+     {
+      "gross_cents": 6372,
+      "discount_cents": 0,
+      "tax_cents": 1306,
+      "line_total_cents": 7678,
+      "taxes_cents": [
+       159,
+       1147
+      ]
+     },
+     {
+      "gross_cents": 20770,
+      "discount_cents": 0,
+      "tax_cents": 3168,
+      "line_total_cents": 20770,
+      "taxes_cents": [
+       3168
+      ]
+     },
+     {
+      "gross_cents": 336,
+      "discount_cents": 0,
+      "tax_cents": 58,
+      "line_total_cents": 343,
+      "taxes_cents": [
+       51,
+       7
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #33",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 726,
+     "quantity": "1.000",
+     "taxes": []
+    },
+    {
+     "unit_price_cents": 1624768,
+     "quantity": "3.541",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1506381,
+     "quantity": "8.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 72827,
+     "quantity": "1.439",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 3333
+     }
+    },
+    {
+     "unit_price_cents": 832,
+     "quantity": "1.962",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 17911507,
+     "discount_cents": 34929,
+     "tax_cents": 2982178,
+     "total_cents": 18131932,
+     "rounding_cents": -32,
+     "amount_due_cents": 18131900
+    },
+    "lines": [
+     {
+      "gross_cents": 726,
+      "discount_cents": 0,
+      "tax_cents": 0,
+      "line_total_cents": 726,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 5753303,
+      "discount_cents": 0,
+      "tax_cents": 877622,
+      "line_total_cents": 5753303,
+      "taxes_cents": [
+       877622
+      ]
+     },
+     {
+      "gross_cents": 12051048,
+      "discount_cents": 0,
+      "tax_cents": 2093614,
+      "line_total_cents": 12306367,
+      "taxes_cents": [
+       1838295,
+       255319
+      ]
+     },
+     {
+      "gross_cents": 104798,
+      "discount_cents": 34929,
+      "tax_cents": 10658,
+      "line_total_cents": 69869,
+      "taxes_cents": [
+       10658
+      ]
+     },
+     {
+      "gross_cents": 1632,
+      "discount_cents": 0,
+      "tax_cents": 284,
+      "line_total_cents": 1667,
+      "taxes_cents": [
+       249,
+       35
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #34",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 1505289,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 539,
+     "quantity": "1.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 911,
+     "quantity": "10.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "percent",
+    "value": 500
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 1514938,
+     "discount_cents": 75747,
+     "tax_cents": 250017,
+     "total_cents": 1469671,
+     "rounding_cents": 0,
+     "amount_due_cents": 1469671
+    },
+    "lines": [
+     {
+      "gross_cents": 1505289,
+      "discount_cents": 75265,
+      "tax_cents": 248436,
+      "line_total_cents": 1460321,
+      "taxes_cents": [
+       218139,
+       30297
+      ]
+     },
+     {
+      "gross_cents": 539,
+      "discount_cents": 27,
+      "tax_cents": 78,
+      "line_total_cents": 512,
+      "taxes_cents": [
+       78
+      ]
+     },
+     {
+      "gross_cents": 9110,
+      "discount_cents": 455,
+      "tax_cents": 1503,
+      "line_total_cents": 8838,
+      "taxes_cents": [
+       1320,
+       183
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #35",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 928,
+     "quantity": "9.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 34686,
+     "quantity": "9.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 3333
+     }
+    },
+    {
+     "unit_price_cents": 590,
+     "quantity": "8.000",
+     "taxes": []
+    },
+    {
+     "unit_price_cents": 2478729,
+     "quantity": "2.062",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 12504,
+     "quantity": "4.000",
+     "taxes": []
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 5486401,
+     "discount_cents": 104048,
+     "tax_cents": 916188,
+     "total_cents": 5490640,
+     "rounding_cents": -40,
+     "amount_due_cents": 5490600
+    },
+    "lines": [
+     {
+      "gross_cents": 8352,
+      "discount_cents": 0,
+      "tax_cents": 1089,
+      "line_total_cents": 8352,
+      "taxes_cents": [
+       1089
+      ]
+     },
+     {
+      "gross_cents": 312174,
+      "discount_cents": 104048,
+      "tax_cents": 27147,
+      "line_total_cents": 208126,
+      "taxes_cents": [
+       27147
+      ]
+     },
+     {
+      "gross_cents": 4720,
+      "discount_cents": 0,
+      "tax_cents": 0,
+      "line_total_cents": 4720,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 5111139,
+      "discount_cents": 0,
+      "tax_cents": 887952,
+      "line_total_cents": 5219426,
+      "taxes_cents": [
+       779665,
+       108287
+      ]
+     },
+     {
+      "gross_cents": 50016,
+      "discount_cents": 0,
+      "tax_cents": 0,
+      "line_total_cents": 50016,
+      "taxes_cents": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #36",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 85374,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 2388093,
+     "quantity": "0.973",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ],
+     "discount": {
+      "type": "fixed",
+      "value": 2499
+     }
+    },
+    {
+     "unit_price_cents": 1429276,
+     "quantity": "5.000",
+     "taxes": [],
+     "discount": {
+      "type": "percent",
+      "value": 3333
+     }
+    },
+    {
+     "unit_price_cents": 1673,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 9644088,
+     "discount_cents": 2384387,
+     "tax_cents": 505458,
+     "total_cents": 7735601,
+     "rounding_cents": -1,
+     "amount_due_cents": 7735600
+    },
+    "lines": [
+     {
+      "gross_cents": 170748,
+      "discount_cents": 0,
+      "tax_cents": 29048,
+      "line_total_cents": 170748,
+      "taxes_cents": [
+       3543,
+       25505
+      ]
+     },
+     {
+      "gross_cents": 2323614,
+      "discount_cents": 2499,
+      "tax_cents": 475829,
+      "line_total_cents": 2796944,
+      "taxes_cents": [
+       58028,
+       417801
+      ]
+     },
+     {
+      "gross_cents": 7146380,
+      "discount_cents": 2381888,
+      "tax_cents": 0,
+      "line_total_cents": 4764492,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 3346,
+      "discount_cents": 0,
+      "tax_cents": 581,
+      "line_total_cents": 3417,
+      "taxes_cents": [
+       510,
+       71
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #37",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 888094,
+     "quantity": "2.000",
+     "taxes": []
+    },
+    {
+     "unit_price_cents": 630265,
+     "quantity": "3.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 15220,
+     "quantity": "10.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "percent",
+    "value": 1500
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 3819183,
+     "discount_cents": 572877,
+     "tax_cents": 312579,
+     "total_cents": 3558885,
+     "rounding_cents": 0,
+     "amount_due_cents": 3558885
+    },
+    "lines": [
+     {
+      "gross_cents": 1776188,
+      "discount_cents": 266428,
+      "tax_cents": 0,
+      "line_total_cents": 1509760,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 1890795,
+      "discount_cents": 283619,
+      "tax_cents": 289292,
+      "line_total_cents": 1896468,
+      "taxes_cents": [
+       289292
+      ]
+     },
+     {
+      "gross_cents": 152200,
+      "discount_cents": 22830,
+      "tax_cents": 23287,
+      "line_total_cents": 152657,
+      "taxes_cents": [
+       23287
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #38",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 247,
+     "quantity": "3.202",
+     "taxes": [],
+     "discount": {
+      "type": "percent",
+      "value": 5000
+     }
+    },
+    {
+     "unit_price_cents": 527,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 45068,
+     "quantity": "4.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 3333
+     }
+    },
+    {
+     "unit_price_cents": 206315,
+     "quantity": "1.577",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 445,
+     "quantity": "6.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "cart_discount": {
+    "type": "fixed",
+    "value": 550
+   },
+   "expected": {
+    "totals": {
+     "subtotal_cents": 510146,
+     "discount_cents": 61031,
+     "tax_cents": 74858,
+     "total_cents": 508155,
+     "rounding_cents": 45,
+     "amount_due_cents": 508200
+    },
+    "lines": [
+     {
+      "gross_cents": 791,
+      "discount_cents": 397,
+      "tax_cents": 0,
+      "line_total_cents": 394,
+      "taxes_cents": []
+     },
+     {
+      "gross_cents": 1054,
+      "discount_cents": 1,
+      "tax_cents": 161,
+      "line_total_cents": 1053,
+      "taxes_cents": [
+       161
+      ]
+     },
+     {
+      "gross_cents": 180272,
+      "discount_cents": 60232,
+      "tax_cents": 15657,
+      "line_total_cents": 120040,
+      "taxes_cents": [
+       15657
+      ]
+     },
+     {
+      "gross_cents": 325359,
+      "discount_cents": 398,
+      "tax_cents": 58493,
+      "line_total_cents": 383454,
+      "taxes_cents": [
+       58493
+      ]
+     },
+     {
+      "gross_cents": 2670,
+      "discount_cents": 3,
+      "tax_cents": 547,
+      "line_total_cents": 3214,
+      "taxes_cents": [
+       67,
+       480
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #39",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 31233,
+     "quantity": "8.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 67,
+     "quantity": "8.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 250400,
+     "discount_cents": 0,
+     "tax_cents": 45069,
+     "total_cents": 295387,
+     "rounding_cents": 0,
+     "amount_due_cents": 295387
+    },
+    "lines": [
+     {
+      "gross_cents": 249864,
+      "discount_cents": 0,
+      "tax_cents": 44976,
+      "line_total_cents": 294840,
+      "taxes_cents": [
+       44976
+      ]
+     },
+     {
+      "gross_cents": 536,
+      "discount_cents": 0,
+      "tax_cents": 93,
+      "line_total_cents": 547,
+      "taxes_cents": [
+       82,
+       11
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #40",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 2162643,
+     "quantity": "1.896",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1661823,
+     "quantity": "11.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 92362,
+     "quantity": "2.497",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 558,
+     "quantity": "3.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 500
+     }
+    },
+    {
+     "unit_price_cents": 616,
+     "quantity": "3.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 22614574,
+     "discount_cents": 84,
+     "tax_cents": 3461833,
+     "total_cents": 22661808,
+     "rounding_cents": 0,
+     "amount_due_cents": 22661808
+    },
+    "lines": [
+     {
+      "gross_cents": 4100371,
+      "discount_cents": 0,
+      "tax_cents": 625480,
+      "line_total_cents": 4100371,
+      "taxes_cents": [
+       625480
+      ]
+     },
+     {
+      "gross_cents": 18280053,
+      "discount_cents": 0,
+      "tax_cents": 2788483,
+      "line_total_cents": 18280053,
+      "taxes_cents": [
+       2788483
+      ]
+     },
+     {
+      "gross_cents": 230628,
+      "discount_cents": 0,
+      "tax_cents": 47279,
+      "line_total_cents": 277907,
+      "taxes_cents": [
+       5766,
+       41513
+      ]
+     },
+     {
+      "gross_cents": 1674,
+      "discount_cents": 84,
+      "tax_cents": 270,
+      "line_total_cents": 1590,
+      "taxes_cents": [
+       33,
+       237
+      ]
+     },
+     {
+      "gross_cents": 1848,
+      "discount_cents": 0,
+      "tax_cents": 321,
+      "line_total_cents": 1887,
+      "taxes_cents": [
+       282,
+       39
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #41",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 1446316,
+     "quantity": "9.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 1698963,
+     "quantity": "4.000",
+     "taxes": [
+      {
+       "rate_bps": 1500,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 680298,
+     "quantity": "8.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ],
+     "discount": {
+      "type": "fixed",
+      "value": 4954
+     }
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 25255080,
+     "discount_cents": 4954,
+     "tax_cents": 3816673,
+     "total_cents": 25365326,
+     "rounding_cents": -26,
+     "amount_due_cents": 25365300
+    },
+    "lines": [
+     {
+      "gross_cents": 13016844,
+      "discount_cents": 0,
+      "tax_cents": 1985620,
+      "line_total_cents": 13016844,
+      "taxes_cents": [
+       1985620
+      ]
+     },
+     {
+      "gross_cents": 6795852,
+      "discount_cents": 0,
+      "tax_cents": 886415,
+      "line_total_cents": 6795852,
+      "taxes_cents": [
+       886415
+      ]
+     },
+     {
+      "gross_cents": 5442384,
+      "discount_cents": 4954,
+      "tax_cents": 944638,
+      "line_total_cents": 5552630,
+      "taxes_cents": [
+       829438,
+       115200
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #42",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 49844,
+     "quantity": "12.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ],
+     "discount": {
+      "type": "fixed",
+      "value": 3598
+     }
+    },
+    {
+     "unit_price_cents": 911743,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 2421614,
+     "discount_cents": 3598,
+     "tax_cents": 417235,
+     "total_cents": 2525031,
+     "rounding_cents": -31,
+     "amount_due_cents": 2525000
+    },
+    "lines": [
+     {
+      "gross_cents": 598128,
+      "discount_cents": 3598,
+      "tax_cents": 107015,
+      "line_total_cents": 701545,
+      "taxes_cents": [
+       107015
+      ]
+     },
+     {
+      "gross_cents": 1823486,
+      "discount_cents": 0,
+      "tax_cents": 310220,
+      "line_total_cents": 1823486,
+      "taxes_cents": [
+       37832,
+       272388
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #43",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 82478,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 138,
+     "quantity": "7.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 316483,
+     "quantity": "8.000",
+     "taxes": [
+      {
+       "rate_bps": 250,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 73725,
+     "quantity": "11.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 3508761,
+     "discount_cents": 0,
+     "tax_cents": 605564,
+     "total_cents": 3658430,
+     "rounding_cents": -30,
+     "amount_due_cents": 3658400
+    },
+    "lines": [
+     {
+      "gross_cents": 164956,
+      "discount_cents": 0,
+      "tax_cents": 28658,
+      "line_total_cents": 168451,
+      "taxes_cents": [
+       25163,
+       3495
+      ]
+     },
+     {
+      "gross_cents": 966,
+      "discount_cents": 0,
+      "tax_cents": 198,
+      "line_total_cents": 1164,
+      "taxes_cents": [
+       24,
+       174
+      ]
+     },
+     {
+      "gross_cents": 2531864,
+      "discount_cents": 0,
+      "tax_cents": 430732,
+      "line_total_cents": 2531864,
+      "taxes_cents": [
+       52528,
+       378204
+      ]
+     },
+     {
+      "gross_cents": 810975,
+      "discount_cents": 0,
+      "tax_cents": 145976,
+      "line_total_cents": 956951,
+      "taxes_cents": [
+       145976
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #44",
+   "has_cash": false,
+   "lines": [
+    {
+     "unit_price_cents": 2384686,
+     "quantity": "2.853",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 34985,
+     "quantity": "2.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": false
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 6873479,
+     "discount_cents": 0,
+     "tax_cents": 1237227,
+     "total_cents": 8110706,
+     "rounding_cents": 0,
+     "amount_due_cents": 8110706
+    },
+    "lines": [
+     {
+      "gross_cents": 6803509,
+      "discount_cents": 0,
+      "tax_cents": 1224632,
+      "line_total_cents": 8028141,
+      "taxes_cents": [
+       1224632
+      ]
+     },
+     {
+      "gross_cents": 69970,
+      "discount_cents": 0,
+      "tax_cents": 12595,
+      "line_total_cents": 82565,
+      "taxes_cents": [
+       12595
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "generated #45",
+   "has_cash": true,
+   "lines": [
+    {
+     "unit_price_cents": 92759,
+     "quantity": "9.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 3965,
+     "quantity": "3.543",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 3333
+     }
+    },
+    {
+     "unit_price_cents": 2104060,
+     "quantity": "4.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ]
+    },
+    {
+     "unit_price_cents": 23919,
+     "quantity": "3.000",
+     "taxes": [
+      {
+       "rate_bps": 1800,
+       "is_inclusive": true
+      },
+      {
+       "rate_bps": 250,
+       "is_inclusive": false
+      }
+     ],
+     "discount": {
+      "type": "percent",
+      "value": 3333
+     }
+    },
+    {
+     "unit_price_cents": 757306,
+     "quantity": "8.000",
+     "taxes": []
+    }
+   ],
+   "expected": {
+    "totals": {
+     "subtotal_cents": 15395324,
+     "discount_cents": 28599,
+     "tax_cents": 1599231,
+     "total_cents": 15546049,
+     "rounding_cents": -49,
+     "amount_due_cents": 15546000
+    },
+    "lines": [
+     {
+      "gross_cents": 834831,
+      "discount_cents": 0,
+      "tax_cents": 127347,
+      "line_total_cents": 834831,
+      "taxes_cents": [
+       127347
+      ]
+     },
+     {
+      "gross_cents": 14048,
+      "discount_cents": 4682,
+      "tax_cents": 1429,
+      "line_total_cents": 9366,
+      "taxes_cents": [
+       1429
+      ]
+     },
+     {
+      "gross_cents": 8416240,
+      "discount_cents": 0,
+      "tax_cents": 1462143,
+      "line_total_cents": 8594550,
+      "taxes_cents": [
+       1283833,
+       178310
+      ]
+     },
+     {
+      "gross_cents": 71757,
+      "discount_cents": 23917,
+      "tax_cents": 8312,
+      "line_total_cents": 48854,
+      "taxes_cents": [
+       7298,
+       1014
+      ]
+     },
+     {
+      "gross_cents": 6058448,
+      "discount_cents": 0,
+      "tax_cents": 0,
+      "line_total_cents": 6058448,
+      "taxes_cents": []
+     }
+    ]
+   }
+  }
+ ]
+}

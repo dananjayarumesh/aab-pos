@@ -22,6 +22,7 @@ import {
   CloudUploadOutline,
   CubeOutline,
   DesktopOutline,
+  DocumentTextOutline,
   FolderOpenOutline,
   LayersOutline,
   LogOutOutline,
@@ -131,6 +132,13 @@ const nav: (NavItem | NavGroup)[] = [
     ],
   },
   { label: 'Customers', name: 'customers', icon: PeopleOutline, capability: 'customers.view' },
+  {
+    label: 'Quotations',
+    name: 'quotations',
+    icon: DocumentTextOutline,
+    capability: 'quotations.view',
+    feature: 'quotations',
+  },
   { label: 'Reports', name: 'reports', icon: BarChartOutline, capability: 'reports.view' },
   {
     label: 'Business',
@@ -172,7 +180,10 @@ const menuOptions = computed<MenuOption[]>(() =>
           ]
         : []
     }
-    return !entry.capability || auth.can(entry.capability) ? [toOption(entry)] : []
+    return (!entry.capability || auth.can(entry.capability)) &&
+      (!entry.feature || auth.hasFeature(entry.feature))
+      ? [toOption(entry)]
+      : []
   }),
 )
 

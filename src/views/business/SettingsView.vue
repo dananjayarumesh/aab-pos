@@ -30,6 +30,7 @@ import { notifyError, notifySuccess } from '@/ui/feedback'
 const auth = useAuthStore()
 const canManage = computed(() => auth.can('tenant.manage'))
 const weighedGoods = computed(() => auth.hasFeature('weighed_goods'))
+const quotations = computed(() => auth.hasFeature('quotations'))
 const tenant = ref<Tenant | null>(null)
 const saving = ref(false)
 const errors = useFormErrors()
@@ -40,6 +41,8 @@ const form = reactive({
   vat_registration_no: '',
   prices_include_tax: true,
   default_allow_negative_stock: true,
+  quotation_validity_days: 7 as number | null,
+  quotation_terms: '',
   weight: { enabled: true, prefix: '2', item_code_digits: 6, weight_digits: 5, divisor: 1000 },
 })
 
@@ -49,6 +52,8 @@ function fill(t: Tenant): void {
   form.vat_registration_no = t.settings.vat_registration_no ?? ''
   form.prices_include_tax = t.settings.prices_include_tax
   form.default_allow_negative_stock = t.settings.default_allow_negative_stock
+  form.quotation_validity_days = t.settings.quotation_validity_days ?? 7
+  form.quotation_terms = t.settings.quotation_terms ?? ''
   Object.assign(form.weight, t.settings.weight_barcode)
 }
 
@@ -82,6 +87,12 @@ async function save(): Promise<void> {
         default_allow_negative_stock: form.default_allow_negative_stock,
         // Only sent when the business sells weighed goods (otherwise the section is hidden).
         ...(weighedGoods.value ? { weight_barcode: { ...form.weight } } : {}),
+        ...(quotations.value
+          ? {
+              quotation_validity_days: Math.round(form.quotation_validity_days ?? 7),
+              quotation_terms: form.quotation_terms.trim() || null,
+            }
+          : {}),
       },
     })
     fill(tenant.value)
@@ -104,7 +115,13 @@ async function save(): Promise<void> {
       <NCard title="Business">
         <FormErrors
           :messages="
-            errors.unmatched(['name', 'settings.receipt_footer', 'settings.vat_registration_no'])
+            errors.unmatched([
+              'name',
+              'settings.receipt_footer',
+              'settings.vat_registration_no',
+              'settings.quotation_validity_days',
+              'settings.quotation_terms',
+            ])
           "
         />
         <NForm :disabled="!canManage" @submit.prevent="save">
@@ -151,6 +168,40 @@ async function save(): Promise<void> {
           <NFormItem label="New stores allow selling below zero stock">
             <NSwitch v-model:value="form.default_allow_negative_stock" />
           </NFormItem>
+
+          <template v-if="quotations">
+            <h3 class="section-title">Quotations</h3>
+            <NFormItem
+              label="Quotes are valid for (days)"
+              :feedback="
+                errors.feedback('settings.quotation_validity_days') ??
+                'The default validity of a new quote; each quote can change it.'
+              "
+              :validation-status="errors.status('settings.quotation_validity_days')"
+            >
+              <NInputNumber
+                v-model:value="form.quotation_validity_days"
+                :min="1"
+                :max="365"
+                style="width: 160px"
+              />
+            </NFormItem>
+            <NFormItem
+              label="Terms and conditions"
+              :feedback="
+                errors.feedback('settings.quotation_terms') ??
+                'Printed at the bottom of every quotation (payment terms, delivery, bank details).'
+              "
+              :validation-status="errors.status('settings.quotation_terms')"
+            >
+              <NInput
+                v-model:value="form.quotation_terms"
+                type="textarea"
+                :autosize="{ minRows: 3, maxRows: 8 }"
+                :maxlength="2000"
+              />
+            </NFormItem>
+          </template>
 
           <template v-if="weighedGoods">
             <h3 class="section-title">Scale barcodes (weighed items)</h3>

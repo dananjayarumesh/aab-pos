@@ -19,6 +19,7 @@ export const FEATURE_LABELS: Record<FeatureKey, string> = {
   weighed_goods: 'Weighed goods and scale barcodes',
   serial_numbers: 'Serial numbers and warranty',
   customer_accounts: 'Credit sales and customer accounts',
+  quotations: 'Quotations',
 }
 
 export const businessTypeLabel = (type: BusinessType | string | null | undefined): string =>

@@ -94,6 +94,35 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Customers', capability: 'customers.view' },
       },
       {
+        path: 'quotations',
+        name: 'quotations',
+        component: () => import('@/views/quotations/QuotationsView.vue'),
+        meta: { title: 'Quotations', capability: 'quotations.view', feature: 'quotations' },
+      },
+      {
+        path: 'quotations/new',
+        name: 'quotation-create',
+        component: () => import('@/views/quotations/QuotationEditView.vue'),
+        meta: {
+          title: 'New quotation',
+          capability: 'quotations.manage',
+          feature: 'quotations',
+          menu: 'quotations',
+        },
+      },
+      {
+        path: 'quotations/:id',
+        name: 'quotation-edit',
+        component: () => import('@/views/quotations/QuotationEditView.vue'),
+        props: true,
+        meta: {
+          title: 'Quotation',
+          capability: 'quotations.view',
+          feature: 'quotations',
+          menu: 'quotations',
+        },
+      },
+      {
         path: 'stock',
         name: 'stock',
         component: () => import('@/views/stock/StockView.vue'),
@@ -224,6 +253,19 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Reset password' },
       },
     ],
+  },
+  {
+    // A4 print page without the app layout (opens in its own tab).
+    path: '/quotations/:id/print',
+    name: 'quotation-print',
+    component: () => import('@/views/quotations/QuotationPrintView.vue'),
+    props: true,
+    meta: {
+      title: 'Quotation',
+      requiresAuth: true,
+      capability: 'quotations.view',
+      feature: 'quotations',
+    },
   },
   {
     path: '/suspended',

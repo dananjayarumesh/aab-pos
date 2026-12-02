@@ -14,14 +14,24 @@ export interface PickedVariant {
   costCents: number | null
   /** Units need a serial number each. */
   tracksSerials: boolean
+  priceCents: number
+  taxRateIds: string[]
+  warrantyMonths: number | null
 }
 
 /** Searches the catalog (name, SKU or barcode) and picks one variant. */
-defineProps<{ placeholder?: string; disabled?: boolean }>()
+const props = defineProps<{
+  placeholder?: string
+  disabled?: boolean
+  /** Label for a variant already chosen (e.g. when editing), shown until the user searches. */
+  initialLabel?: string | null
+}>()
 const model = defineModel<string | null>({ default: null })
 const emit = defineEmits<{ pick: [variant: PickedVariant | null] }>()
 
-const options = ref<SelectOption[]>([])
+const options = ref<SelectOption[]>(
+  model.value && props.initialLabel ? [{ label: props.initialLabel, value: model.value }] : [],
+)
 const loading = ref(false)
 const picked = new Map<string, PickedVariant>()
 
@@ -43,6 +53,9 @@ const search = useDebounceFn(async (query: string) => {
           unitType: item.unit_type,
           costCents: v.cost_cents,
           tracksSerials: item.tracks_serials ?? false,
+          priceCents: v.price_cents,
+          taxRateIds: item.tax_rate_ids ?? [],
+          warrantyMonths: item.warranty_months ?? null,
         })
         return { label: `${label} · ${v.sku}`, value: v.id }
       }),

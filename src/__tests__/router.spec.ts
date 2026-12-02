@@ -146,4 +146,18 @@ describe('router guards', () => {
     await router.push('/stock/serials')
     expect(router.currentRoute.value.name).toBe('serials')
   })
+
+  it('lets cashiers view quotations but only managers create them', async () => {
+    signIn('cashier', 'active', ['quotations'])
+    await router.push('/quotations')
+    expect(router.currentRoute.value.name).toBe('quotations')
+    await router.push('/quotations/new')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+    await router.push('/quotations/01abc/print')
+    expect(router.currentRoute.value.name).toBe('quotation-print')
+
+    signIn('manager', 'active', [])
+    await router.push('/quotations/new')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+  })
 })

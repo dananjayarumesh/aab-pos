@@ -18,10 +18,13 @@ import type {
   LabelTemplate,
   LoginResponse,
   LowStockRow,
+  ManualDiscount,
   Me,
   Paginated,
   PairingCode,
   Printer,
+  Quotation,
+  QuotationStatus,
   Report,
   ReportName,
   Resource,
@@ -207,6 +210,33 @@ export const customersApi = {
   ) => data(api.post<Resource<AccountEntry>>(`/customers/${id}/account-payments`, body)),
 }
 
+// ---- Quotations ----
+export interface QuotationInput {
+  customer_id?: string | null
+  /** YYYY-MM-DD; defaults to today + the tenant's validity days. */
+  valid_until?: string | null
+  notes?: string | null
+  manual_discount?: ManualDiscount | null
+  lines: {
+    variant_id: string
+    quantity: number
+    /** The quoted unit price; defaults to the catalog price. */
+    unit_price_cents?: number | null
+    manual_discount?: ManualDiscount | null
+  }[]
+}
+
+export const quotationsApi = {
+  list: (query: Query & { status?: QuotationStatus | null }) =>
+    api.get<Paginated<Quotation>>('/quotations', { query }),
+  get: (id: string) => data(api.get<Resource<Quotation>>(`/quotations/${id}`)),
+  create: (body: QuotationInput & { store_id: string }) =>
+    data(api.post<Resource<Quotation>>('/quotations', body)),
+  update: (id: string, body: QuotationInput) =>
+    data(api.patch<Resource<Quotation>>(`/quotations/${id}`, body)),
+  cancel: (id: string) => data(api.post<Resource<Quotation>>(`/quotations/${id}/cancel`)),
+}
+
 // ---- Reports ----
 export const reportsApi = {
   salesSummary: (from: string, to: string) =>
@@ -249,6 +279,8 @@ export interface TenantSettingsInput {
     prices_include_tax: boolean
     weight_barcode: Partial<WeightBarcodeLayout>
     vat_registration_no: string | null
+    quotation_validity_days: number
+    quotation_terms: string | null
   }>
 }
 
