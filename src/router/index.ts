@@ -215,6 +215,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Stores', capability: 'stores.view' },
       },
       {
+        path: 'tables',
+        name: 'tables',
+        component: () => import('@/views/business/TablesView.vue'),
+        meta: { title: 'Tables', capability: 'stores.view', feature: 'dine_in' },
+      },
+      {
         path: 'devices',
         name: 'devices',
         component: () => import('@/views/business/DevicesView.vue'),

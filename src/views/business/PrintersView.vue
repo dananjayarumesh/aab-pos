@@ -62,7 +62,9 @@ const form = reactive({
   address: '',
   paper_width_mm: 80 as number | null,
   opens_drawer: false,
+  station: '',
 })
+const kitchen = computed(() => auth.hasFeature('dine_in'))
 const saving = ref(false)
 const errors = useFormErrors()
 
@@ -76,7 +78,7 @@ const deviceOptions = computed(() =>
 watch(
   () => form.role,
   (role) => {
-    if (role === 'receipt') {
+    if (role === 'receipt' || role === 'kitchen') {
       form.language = 'escpos'
       form.paper_width_mm ??= 80
     } else if (form.language === 'escpos') {
@@ -104,6 +106,7 @@ function open(printer: Printer | null): void {
   form.address = printer?.address ?? ''
   form.paper_width_mm = printer?.paper_width_mm ?? 80
   form.opens_drawer = printer?.opens_drawer ?? false
+  form.station = printer?.station ?? ''
   errors.clear()
   showForm.value = true
 }
@@ -121,6 +124,7 @@ async function save(): Promise<void> {
     address: form.connection === 'network' ? form.address.trim() || null : null,
     paper_width_mm: form.paper_width_mm,
     opens_drawer: form.role === 'receipt' && form.opens_drawer,
+    station: form.role === 'kitchen' ? form.station.trim() || null : null,
   }
   try {
     if (editing.value) {
@@ -159,7 +163,16 @@ const columns = computed<DataTableColumns<Printer>>(() => [
     key: 'name',
     render: (row) => h('span', { style: 'font-weight: 600' }, row.name),
   },
-  { title: 'Use', key: 'role', render: (row) => (row.role === 'receipt' ? 'Receipts' : 'Labels') },
+  {
+    title: 'Use',
+    key: 'role',
+    render: (row) =>
+      row.role === 'receipt'
+        ? 'Receipts'
+        : row.role === 'kitchen'
+          ? `Kitchen tickets · ${row.station || 'Kitchen'}`
+          : 'Labels',
+  },
   { title: 'Store', key: 'store_id', render: (row) => storeNames.value.get(row.store_id) ?? '—' },
   {
     title: 'Device',
@@ -233,6 +246,14 @@ const columns = computed<DataTableColumns<Printer>>(() => [
             :validation-status="errors.status('name')"
             ><NInput v-model:value="form.name" placeholder="e.g. Front counter" /></NFormItem
         ></NGi>
+        <NGi v-if="form.role === 'kitchen'">
+          <NFormItem
+            label="Station"
+            feedback="Tickets for this station, e.g. Kitchen or Bar. Set stations on categories."
+          >
+            <NInput v-model:value="form.station" placeholder="Kitchen" />
+          </NFormItem>
+        </NGi>
         <NGi>
           <NFormItem label="Used for">
             <NSelect
@@ -240,6 +261,7 @@ const columns = computed<DataTableColumns<Printer>>(() => [
               :options="[
                 { label: 'Receipts', value: 'receipt' },
                 { label: 'Price labels', value: 'label' },
+                ...(kitchen ? [{ label: 'Kitchen tickets', value: 'kitchen' }] : []),
               ]"
             />
           </NFormItem>

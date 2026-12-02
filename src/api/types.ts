@@ -121,6 +121,9 @@ export interface Category {
   name: string
   color: string | null
   parent_id: string | null
+  /** Restaurants: the kitchen station for its items (null = Kitchen); off = never sent. */
+  kitchen_station?: string | null
+  send_to_kitchen?: boolean
   created_at: string
   updated_at: string
 }
@@ -317,7 +320,8 @@ export interface StockMovement {
   created_at: string
 }
 
-export type PrinterRole = 'receipt' | 'label'
+/** kitchen: prints kitchen tickets for its station (restaurants). */
+export type PrinterRole = 'receipt' | 'label' | 'kitchen'
 
 export interface Printer {
   id: string
@@ -325,6 +329,8 @@ export interface Printer {
   device_id: string | null
   name: string
   role: PrinterRole
+  /** Kitchen printers: the station they print (null = Kitchen). */
+  station?: string | null
   connection: 'usb' | 'network'
   language: 'escpos' | 'tspl' | 'zpl'
   address: string | null
@@ -631,4 +637,14 @@ export interface ModifierGroup {
   max_select: number | null
   options: ModifierOption[]
   items_count?: number
+}
+
+export interface DiningTable {
+  id: string
+  store_id: string
+  name: string
+  area: string | null
+  seats: number | null
+  position: number
+  is_active: boolean
 }

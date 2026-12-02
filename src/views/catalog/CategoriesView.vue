@@ -12,6 +12,7 @@ import {
   NModal,
   NSelect,
   NSpace,
+  NSwitch,
   type DataTableColumns,
 } from 'naive-ui'
 import { listAll, api } from '@/api'
@@ -48,7 +49,10 @@ const form = reactive({
   name: '',
   color: '#2563eb' as string | null,
   parent_id: null as string | null,
+  kitchen_station: '',
+  send_to_kitchen: true,
 })
+const kitchen = computed(() => auth.hasFeature('dine_in'))
 const saving = ref(false)
 const errors = useFormErrors()
 
@@ -61,6 +65,8 @@ function open(category: Category | null): void {
   form.name = category?.name ?? ''
   form.color = category?.color ?? '#2563eb'
   form.parent_id = category?.parent_id ?? null
+  form.kitchen_station = category?.kitchen_station ?? ''
+  form.send_to_kitchen = category?.send_to_kitchen ?? true
   errors.clear()
   showForm.value = true
 }
@@ -68,7 +74,17 @@ function open(category: Category | null): void {
 async function save(): Promise<void> {
   saving.value = true
   try {
-    const body = { name: form.name.trim(), color: form.color, parent_id: form.parent_id }
+    const body = {
+      name: form.name.trim(),
+      color: form.color,
+      parent_id: form.parent_id,
+      ...(kitchen.value
+        ? {
+            kitchen_station: form.kitchen_station.trim() || null,
+            send_to_kitchen: form.send_to_kitchen,
+          }
+        : {}),
+    }
     if (editing.value) {
       await categoriesApi.update(editing.value.id, body)
       notifySuccess('Category updated')
@@ -203,6 +219,18 @@ const columns = computed<DataTableColumns<Category>>(() => [
           placeholder="None (top level)"
         />
       </NFormItem>
+      <template v-if="kitchen">
+        <NFormItem label="Send its items to the kitchen">
+          <NSwitch v-model:value="form.send_to_kitchen" />
+        </NFormItem>
+        <NFormItem
+          v-if="form.send_to_kitchen"
+          label="Kitchen station"
+          feedback="Which station's printer or screen gets these items, e.g. Bar for drinks."
+        >
+          <NInput v-model:value="form.kitchen_station" placeholder="Kitchen" />
+        </NFormItem>
+      </template>
       <NSpace justify="end">
         <NButton @click="showForm = false">Cancel</NButton>
         <NButton type="primary" attr-type="submit" :loading="saving" :disabled="!form.name.trim()"

@@ -11,6 +11,7 @@ import type {
   Customer,
   CustomerAccount,
   Device,
+  DiningTable,
   Discount,
   FeatureKey,
   ImportResult,
@@ -78,7 +79,13 @@ export const authApi = {
 }
 
 // ---- Catalog ----
-export type CategoryInput = { name: string; color?: string | null; parent_id?: string | null }
+export type CategoryInput = {
+  name: string
+  color?: string | null
+  parent_id?: string | null
+  kitchen_station?: string | null
+  send_to_kitchen?: boolean
+}
 
 export const categoriesApi = {
   list: (query: Query) => api.get<Paginated<Category>>('/categories', { query }),
@@ -257,6 +264,18 @@ export const modifierGroupsApi = {
   update: (id: string, body: ModifierGroupInput) =>
     data(api.patch<Resource<ModifierGroup>>(`/modifier-groups/${id}`, body)),
   remove: (id: string) => api.delete(`/modifier-groups/${id}`),
+}
+
+export type DiningTableInput = Omit<DiningTable, 'id' | 'store_id'> & { store_id?: string }
+
+export const tablesApi = {
+  list: (storeId?: string | null) =>
+    data(api.get<Resource<DiningTable[]>>('/tables', { query: { store_id: storeId } })),
+  create: (body: DiningTableInput & { store_id: string }) =>
+    data(api.post<Resource<DiningTable>>('/tables', body)),
+  update: (id: string, body: Partial<DiningTableInput>) =>
+    data(api.patch<Resource<DiningTable>>(`/tables/${id}`, body)),
+  remove: (id: string) => api.delete(`/tables/${id}`),
 }
 
 // ---- Repairs ----

@@ -25,6 +25,7 @@ import {
   DesktopOutline,
   DocumentTextOutline,
   FolderOpenOutline,
+  GridOutline,
   LayersOutline,
   LogOutOutline,
   MenuOutline,
@@ -162,6 +163,13 @@ const nav: (NavItem | NavGroup)[] = [
     icon: BusinessOutline,
     children: [
       { label: 'Stores', name: 'stores', icon: StorefrontOutline, capability: 'stores.view' },
+      {
+        label: 'Tables',
+        name: 'tables',
+        icon: GridOutline,
+        capability: 'stores.view',
+        feature: 'dine_in',
+      },
       { label: 'Staff', name: 'staff', icon: PersonOutline, capability: 'staff.view' },
       { label: 'Devices', name: 'devices', icon: DesktopOutline, capability: 'devices.view' },
       { label: 'Printers', name: 'printers', icon: PrintOutline, capability: 'printers.view' },
