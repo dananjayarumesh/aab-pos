@@ -42,6 +42,8 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Quotations** (`quotations` feature): list, editor and an A4 print page (`/quotations/:id/print`, outside the app layout, prints itself; `?noprint=1` skips the dialog). The editor previews totals with `src/lib/totals.ts`, a copy of the API's calculator pinned by `fixtures/totals.json` (copied from `../aab-pos-api/fixtures/`; update both when the rules change).
 
+**Repairs** (`repairs` feature): list, job screen (`RepairEditView`: book-in form, then status with history, parts and labour at agreed prices, bill and advances) and an A4 job card (`/repairs/:id/print`). Every role can book in and update jobs; advances and collection happen at a till.
+
 ## Naive UI pitfalls (already hit once)
 
 - **Never set `precision` on `NInputNumber`.** With `precision` it only commits its value on blur, so a button disabled until the field has a value can't be clicked straight after typing. Round in code instead (`rupeesToCents`, `percentToBps`, `roundQuantity`).

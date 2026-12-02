@@ -33,7 +33,8 @@ export interface WeightBarcodeLayout {
 }
 
 /** Keys of the API's config/features.php (only features that exist are listed). */
-export type FeatureKey = 'weighed_goods' | 'serial_numbers' | 'customer_accounts' | 'quotations'
+export type FeatureKey =
+  'weighed_goods' | 'serial_numbers' | 'customer_accounts' | 'quotations' | 'repairs'
 
 export type BusinessType = 'supermarket' | 'clothing' | 'electronics' | 'general'
 
@@ -66,6 +67,9 @@ export interface Tenant {
     /** Quotations: default days a quote is valid, and the terms printed on it. */
     quotation_validity_days: number
     quotation_terms: string | null
+    /** Repairs: default warranty on a repair (days) and the terms printed on job tickets. */
+    repair_warranty_days: number
+    repair_terms: string | null
   }
   usage?: { stores: number; devices: number }
 }
@@ -496,4 +500,103 @@ export interface Quotation {
   updated_at: string
   lines?: QuotationLine[]
   document?: QuotationDocument
+}
+
+// ---- Repairs ----
+export type RepairStatus =
+  | 'received'
+  | 'diagnosing'
+  | 'awaiting_approval'
+  | 'waiting_parts'
+  | 'in_progress'
+  | 'ready'
+  | 'collected'
+  | 'cancelled'
+
+export interface RepairLine {
+  id: string
+  variant_id: string
+  name: string
+  sku: string
+  quantity: string
+  unit_price_cents: number
+  line_total_cents: number
+  unit_type?: 'each' | 'weight' | null
+  taxes?: { rate_bps: number; is_inclusive: boolean }[]
+}
+
+export interface RepairDocument {
+  title: string
+  business_name: string
+  store: { name: string; address: string | null; phone: string | null }
+  number: string
+  received_at: string
+  received_by: string | null
+  status: RepairStatus
+  customer: { name: string; phone: string | null }
+  device: string
+  serial_number: string | null
+  fault: string
+  accessories: string | null
+  condition_notes: string | null
+  estimate_cents: number | null
+  promised_on: string | null
+  advance_cents: number
+  lines: { name: string; quantity: string; unit_price_cents: number; line_total_cents: number }[]
+  total_cents: number
+  balance_due_cents: number
+  terms: string | null
+}
+
+export interface RepairJob {
+  id: string
+  job_no: number
+  /** e.g. RJ-00042 */
+  number: string
+  status: RepairStatus
+  store_id: string
+  store_name?: string | null
+  customer_id: string
+  customer?: Customer | null
+  user_name?: string | null
+  technician_id: string | null
+  technician_name?: string | null
+  device_type: string
+  brand: string | null
+  model: string | null
+  device: string
+  serial_number: string | null
+  fault: string
+  accessories: string | null
+  condition_notes: string | null
+  diagnosis: string | null
+  estimate_cents: number | null
+  promised_on: string | null
+  warranty_days: number | null
+  total_cents: number
+  advance_cents: number
+  advance_used_cents: number
+  unused_advance_cents: number
+  balance_due_cents: number
+  sale_id: string | null
+  receipt_no?: number | null
+  collected_at: string | null
+  cancelled_at: string | null
+  created_at: string
+  lines?: RepairLine[]
+  events?: { status: RepairStatus; note: string | null; user: string | null; created_at: string }[]
+  advances?: {
+    amount_cents: number
+    method: 'cash' | 'card' | 'other'
+    reference: string | null
+    store: string | null
+    user: string | null
+    created_at: string
+  }[]
+  shop_warranty?: {
+    sold_at: string | null
+    warranty_ends_at: string | null
+    under_warranty: boolean
+  } | null
+  document?: RepairDocument
 }

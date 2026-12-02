@@ -18,6 +18,7 @@ import { useMediaQuery } from '@vueuse/core'
 import {
   BarChartOutline,
   BarcodeOutline,
+  BuildOutline,
   BusinessOutline,
   CloudUploadOutline,
   CubeOutline,
@@ -138,6 +139,13 @@ const nav: (NavItem | NavGroup)[] = [
     icon: DocumentTextOutline,
     capability: 'quotations.view',
     feature: 'quotations',
+  },
+  {
+    label: 'Repairs',
+    name: 'repairs',
+    icon: BuildOutline,
+    capability: 'repairs.view',
+    feature: 'repairs',
   },
   { label: 'Reports', name: 'reports', icon: BarChartOutline, capability: 'reports.view' },
   {

@@ -160,4 +160,14 @@ describe('router guards', () => {
     await router.push('/quotations/new')
     expect(router.currentRoute.value.name).toBe('forbidden')
   })
+
+  it('lets every role book in repairs when the business has them', async () => {
+    signIn('cashier', 'active', ['repairs'])
+    await router.push('/repairs/new')
+    expect(router.currentRoute.value.name).toBe('repair-create')
+
+    signIn('owner', 'active', ['quotations'])
+    await router.push('/repairs')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+  })
 })

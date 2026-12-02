@@ -123,6 +123,30 @@ export const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'repairs',
+        name: 'repairs',
+        component: () => import('@/views/repairs/RepairsView.vue'),
+        meta: { title: 'Repairs', capability: 'repairs.view', feature: 'repairs' },
+      },
+      {
+        path: 'repairs/new',
+        name: 'repair-create',
+        component: () => import('@/views/repairs/RepairEditView.vue'),
+        meta: {
+          title: 'Book in a device',
+          capability: 'repairs.manage',
+          feature: 'repairs',
+          menu: 'repairs',
+        },
+      },
+      {
+        path: 'repairs/:id',
+        name: 'repair-edit',
+        component: () => import('@/views/repairs/RepairEditView.vue'),
+        props: true,
+        meta: { title: 'Repair', capability: 'repairs.view', feature: 'repairs', menu: 'repairs' },
+      },
+      {
         path: 'stock',
         name: 'stock',
         component: () => import('@/views/stock/StockView.vue'),
@@ -265,6 +289,18 @@ export const routes: RouteRecordRaw[] = [
       requiresAuth: true,
       capability: 'quotations.view',
       feature: 'quotations',
+    },
+  },
+  {
+    path: '/repairs/:id/print',
+    name: 'repair-print',
+    component: () => import('@/views/repairs/RepairPrintView.vue'),
+    props: true,
+    meta: {
+      title: 'Repair job',
+      requiresAuth: true,
+      capability: 'repairs.view',
+      feature: 'repairs',
     },
   },
   {

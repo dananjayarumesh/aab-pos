@@ -25,6 +25,8 @@ import type {
   Printer,
   Quotation,
   QuotationStatus,
+  RepairJob,
+  RepairStatus,
   Report,
   ReportName,
   Resource,
@@ -237,6 +239,37 @@ export const quotationsApi = {
   cancel: (id: string) => data(api.post<Resource<Quotation>>(`/quotations/${id}/cancel`)),
 }
 
+// ---- Repairs ----
+export interface RepairInput {
+  customer_id?: string
+  technician_id?: string | null
+  device_type?: string
+  brand?: string | null
+  model?: string | null
+  serial_number?: string | null
+  fault?: string
+  accessories?: string | null
+  condition_notes?: string | null
+  diagnosis?: string | null
+  estimate_cents?: number | null
+  promised_on?: string | null
+  warranty_days?: number | null
+  /** Parts and labour at the agreed price (replaces all lines). */
+  lines?: { variant_id: string; quantity: number; unit_price_cents?: number | null }[]
+}
+
+export const repairsApi = {
+  list: (query: Query & { status?: RepairStatus | 'open' | null }) =>
+    api.get<Paginated<RepairJob>>('/repairs', { query }),
+  get: (id: string) => data(api.get<Resource<RepairJob>>(`/repairs/${id}`)),
+  create: (body: RepairInput & { store_id: string }) =>
+    data(api.post<Resource<RepairJob>>('/repairs', body)),
+  update: (id: string, body: RepairInput) =>
+    data(api.patch<Resource<RepairJob>>(`/repairs/${id}`, body)),
+  setStatus: (id: string, status: RepairStatus, note?: string | null) =>
+    data(api.post<Resource<RepairJob>>(`/repairs/${id}/status`, { status, note })),
+}
+
 // ---- Reports ----
 export const reportsApi = {
   salesSummary: (from: string, to: string) =>
@@ -281,6 +314,8 @@ export interface TenantSettingsInput {
     vat_registration_no: string | null
     quotation_validity_days: number
     quotation_terms: string | null
+    repair_warranty_days: number
+    repair_terms: string | null
   }>
 }
 

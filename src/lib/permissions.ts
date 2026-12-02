@@ -27,6 +27,8 @@ export type Capability =
   | 'labels.manage'
   | 'quotations.view'
   | 'quotations.manage'
+  | 'repairs.view'
+  | 'repairs.manage'
 
 const MATRIX: Record<Capability, Role[]> = {
   'catalog.view': ['owner', 'manager', 'cashier'],
@@ -51,6 +53,9 @@ const MATRIX: Record<Capability, Role[]> = {
   'labels.manage': ['owner', 'manager'],
   'quotations.view': ['owner', 'manager', 'cashier'],
   'quotations.manage': ['owner', 'manager'],
+  // Technicians are often cashiers: every role books in and updates jobs.
+  'repairs.view': ['owner', 'manager', 'cashier'],
+  'repairs.manage': ['owner', 'manager', 'cashier'],
 }
 
 /** Capabilities that only read data, so they still work when the tenant is read-only. */
@@ -65,6 +70,7 @@ const READ_ONLY_SAFE: Capability[] = [
   'stock.view',
   'printers.view',
   'quotations.view',
+  'repairs.view',
 ]
 
 export function can(

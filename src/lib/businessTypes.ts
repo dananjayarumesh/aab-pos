@@ -20,6 +20,7 @@ export const FEATURE_LABELS: Record<FeatureKey, string> = {
   serial_numbers: 'Serial numbers and warranty',
   customer_accounts: 'Credit sales and customer accounts',
   quotations: 'Quotations',
+  repairs: 'Repairs and service jobs',
 }
 
 export const businessTypeLabel = (type: BusinessType | string | null | undefined): string =>
