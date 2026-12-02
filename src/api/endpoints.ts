@@ -1,6 +1,7 @@
 import { adminApi, api } from './index'
 import type { Query } from './client'
 import type {
+  AccountEntry,
   AdminTenant,
   Barcode,
   BarcodeType,
@@ -8,6 +9,7 @@ import type {
   BusinessTypeCatalog,
   Category,
   Customer,
+  CustomerAccount,
   Device,
   Discount,
   FeatureKey,
@@ -189,6 +191,20 @@ export const customersApi = {
   update: (id: string, body: Partial<CustomerInput>) =>
     data(api.patch<Resource<Customer>>(`/customers/${id}`, body)),
   remove: (id: string) => api.delete(`/customers/${id}`),
+  account: (id: string, cursor?: string | null) =>
+    api.get<{
+      data: CustomerAccount
+      meta: { next_cursor: string | null; prev_cursor: string | null }
+    }>(`/customers/${id}/account`, { query: { cursor, limit: 25 } }),
+  recordPayment: (
+    id: string,
+    body: {
+      amount_cents: number
+      method: 'cash' | 'card' | 'other'
+      reference?: string | null
+      note?: string | null
+    },
+  ) => data(api.post<Resource<AccountEntry>>(`/customers/${id}/account-payments`, body)),
 }
 
 // ---- Reports ----

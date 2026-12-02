@@ -9,16 +9,19 @@ import {
   NFormItem,
   NInput,
   NModal,
+  NSwitch,
   NSpace,
   type DataTableColumns,
 } from 'naive-ui'
 import { customersApi } from '@/api/endpoints'
 import type { Customer } from '@/api/types'
 import CursorPager from '@/components/CursorPager.vue'
+import CustomerAccountDrawer from '@/components/CustomerAccountDrawer.vue'
 import FormErrors from '@/components/FormErrors.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useCursorList } from '@/composables/useCursorList'
 import { useFormErrors } from '@/composables/useFormErrors'
+import { formatMoney } from '@/lib/money'
 import { useAuthStore } from '@/stores/auth'
 import { confirmAction, notifyError, notifySuccess } from '@/ui/feedback'
 
@@ -26,9 +29,17 @@ const auth = useAuthStore()
 const canEdit = computed(() => auth.can('customers.manage'))
 const canDelete = computed(() => auth.can('customers.delete'))
 
+// Credit sales (customer_accounts feature): balances, an "owes money" filter and each account.
+const accounts = computed(() => auth.hasFeature('customer_accounts'))
+const owingOnly = ref(false)
+const accountOf = ref<Customer | null>(null)
+
 const search = ref('')
 const q = refDebounced(search, 300)
-const list = useCursorList<Customer>(customersApi.list, () => ({ q: q.value }))
+const list = useCursorList<Customer>(customersApi.list, () => ({
+  q: q.value,
+  owing: owingOnly.value || null,
+}))
 onMounted(() => list.load())
 
 const showForm = ref(false)
@@ -102,7 +113,31 @@ const columns = computed<DataTableColumns<Customer>>(() => [
   { title: 'Phone', key: 'phone', render: (row) => row.phone ?? '—' },
   { title: 'Email', key: 'email', render: (row) => row.email ?? '—' },
   { title: 'Notes', key: 'notes', ellipsis: { tooltip: true }, render: (row) => row.notes ?? '' },
-  ...(canEdit.value || canDelete.value
+  ...(accounts.value
+    ? [
+        {
+          title: 'Owes',
+          key: 'account_balance_cents',
+          align: 'right' as const,
+          render: (row: Customer) =>
+            row.account_balance_cents
+              ? h(
+                  NButton,
+                  {
+                    text: true,
+                    type: row.account_balance_cents > 0 ? 'warning' : 'success',
+                    onClick: () => (accountOf.value = row),
+                  },
+                  () =>
+                    row.account_balance_cents > 0
+                      ? formatMoney(row.account_balance_cents)
+                      : `${formatMoney(-row.account_balance_cents)} credit`,
+                )
+              : '—',
+        },
+      ]
+    : []),
+  ...(canEdit.value || canDelete.value || accounts.value
     ? [
         {
           title: '',
@@ -110,6 +145,13 @@ const columns = computed<DataTableColumns<Customer>>(() => [
           align: 'right' as const,
           render: (row: Customer) =>
             h(NSpace, { justify: 'end' }, () => [
+              accounts.value
+                ? h(
+                    NButton,
+                    { size: 'small', onClick: () => (accountOf.value = row) },
+                    () => 'Account',
+                  )
+                : null,
               canEdit.value
                 ? h(NButton, { size: 'small', onClick: () => open(row) }, () => 'Edit')
                 : null,
@@ -142,6 +184,9 @@ const columns = computed<DataTableColumns<Customer>>(() => [
         placeholder="Search by name, phone or email"
         class="toolbar__search"
       />
+      <label v-if="accounts" class="owing"
+        ><NSwitch v-model:value="owingOnly" size="small" /> Owes money</label
+      >
     </div>
     <NDataTable
       :columns="columns"
@@ -157,6 +202,13 @@ const columns = computed<DataTableColumns<Customer>>(() => [
       @next="list.next"
     />
   </NCard>
+
+  <CustomerAccountDrawer
+    :customer="accountOf"
+    :can-record="canEdit"
+    @close="accountOf = null"
+    @changed="list.reload()"
+  />
 
   <NModal
     v-model:show="showForm"
@@ -224,3 +276,12 @@ const columns = computed<DataTableColumns<Customer>>(() => [
     </NForm>
   </NModal>
 </template>
+
+<style scoped>
+.owing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+</style>

@@ -169,7 +169,7 @@ function cell(column: string, value: unknown): string {
   if (column === 'rate_bps') return formatRate(Number(value))
   if (typeof value === 'boolean') return value ? 'Yes' : 'No'
   if (column === 'method' || column === 'refund_method')
-    return String(value).replace(/^./, (c) => c.toUpperCase())
+    return value === 'account' ? 'On account' : String(value).replace(/^./, (c) => c.toUpperCase())
   return String(value)
 }
 

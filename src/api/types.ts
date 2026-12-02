@@ -33,7 +33,7 @@ export interface WeightBarcodeLayout {
 }
 
 /** Keys of the API's config/features.php (only features that exist are listed). */
-export type FeatureKey = 'weighed_goods' | 'serial_numbers'
+export type FeatureKey = 'weighed_goods' | 'serial_numbers' | 'customer_accounts'
 
 export type BusinessType = 'supermarket' | 'clothing' | 'electronics' | 'general'
 
@@ -181,6 +181,8 @@ export interface Customer {
   /** VAT/TIN number, printed on tax invoices. */
   tax_registration_no: string | null
   notes: string | null
+  /** What the customer owes on account (credit sales). */
+  account_balance_cents: number
   created_at: string
 }
 
@@ -376,4 +378,30 @@ export interface SerialNumber {
     at: string
   }[]
   created_at: string
+}
+
+export interface AccountEntry {
+  id: string
+  customer_id: string
+  type: 'sale' | 'payment' | 'refund'
+  /** + increases what the customer owes, − reduces it. */
+  amount_cents: number
+  balance_after_cents: number
+  sale_id: string | null
+  receipt_no?: number | null
+  return_id: string | null
+  method: 'cash' | 'card' | 'other' | null
+  tendered_cents: number | null
+  change_cents: number | null
+  reference: string | null
+  note: string | null
+  store?: string | null
+  user?: string | null
+  created_at: string
+}
+
+export interface CustomerAccount {
+  customer: Customer
+  balance_cents: number
+  entries: AccountEntry[]
 }
