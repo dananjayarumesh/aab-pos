@@ -181,6 +181,9 @@ const storeOptions = computed(() => auth.stores)
             }}{{ t.content.waiter ? ` · ${t.content.waiter}` : '' }}
           </div>
           <div v-if="t.kind === 'void'" class="void">VOID — take off</div>
+          <div v-if="t.unpaid" class="unpaid" data-test="kds-unpaid">
+            NOT PAID — collect payment before handing over
+          </div>
           <ul>
             <li v-for="(l, i) in t.content.lines" :key="i">
               <strong>{{ qty(l.quantity) }} × {{ l.name }}</strong>
@@ -306,6 +309,14 @@ const storeOptions = computed(() => auth.stores)
 .void {
   font-weight: 700;
   color: #7e22ce;
+}
+.unpaid {
+  font-weight: 700;
+  color: #fff;
+  background: #dc2626;
+  border-radius: 4px;
+  padding: 4px 8px;
+  margin-bottom: 8px;
 }
 ul {
   list-style: none;

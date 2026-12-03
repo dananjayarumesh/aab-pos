@@ -679,6 +679,8 @@ export interface KitchenTicket {
   station: string
   kind: 'order' | 'void'
   status: 'new' | 'preparing' | 'ready' | 'done'
+  /** A takeaway or delivery order not paid yet: don't hand it over. */
+  unpaid?: boolean
   created_at: string
   ready_at: string | null
   content: {
