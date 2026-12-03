@@ -38,8 +38,10 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   /** Whether the tenant's business type (or a super-admin override) enables a feature. */
-  function hasFeature(feature: FeatureKey): boolean {
-    return tenant.value?.features?.includes(feature) ?? false
+  /** True when the business has the feature, or (given several) any one of them. */
+  function hasFeature(feature: FeatureKey | readonly FeatureKey[]): boolean {
+    const enabled = tenant.value?.features ?? []
+    return (typeof feature === 'string' ? [feature] : feature).some((f) => enabled.includes(f))
   }
 
   function startSession(session: LoginSuccess): void {

@@ -50,7 +50,7 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Expiry dates** (`batches` feature): the item editor's "Expiry dates" switch; stock entry asks for the expiry date (and optional batch no.) of stock coming in, and offers a batch to take stock out of; Stock → Expiring (`ExpiringView`) lists batches by expiry with a write-off button, and the report has an Expiring tab.
 
-**Vouchers** (`vouchers` feature): `VouchersView` lists gift vouchers and store credit by state with a history drawer and cancel; Settings has the validity in months. Selling and spending happen at the tills.
+**Vouchers** (`vouchers` or `exchanges` feature): `VouchersView` lists gift vouchers and store credit by state with a history drawer and cancel; Settings has the validity in months. Selling and spending happen at the tills. Businesses with exchanges but no gift vouchers (electronics) see it as "Store credit" (nav label and page title). A route's `meta.feature` and a nav entry's `feature` may list several keys: any one of them is enough (`auth.hasFeature` accepts an array).
 
 **Size grid** (`size_grid` feature): the item page shows `VariantStockGrid` (stock per size × colour for a store, with a Receive switch that posts one stock receipt); `lib/variantGrid.ts` matches the till's copy.
 

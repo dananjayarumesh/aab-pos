@@ -22,8 +22,8 @@ declare module 'vue-router' {
     admin?: boolean
     adminGuestOnly?: boolean
     capability?: Capability
-    /** Optional feature (business type) the page needs. */
-    feature?: FeatureKey
+    /** Optional feature (business type) the page needs; given several, any one of them. */
+    feature?: FeatureKey | FeatureKey[]
     /** Menu entry to highlight (e.g. the item editor highlights "Items"). */
     menu?: string
   }
@@ -103,7 +103,12 @@ export const routes: RouteRecordRaw[] = [
         path: 'vouchers',
         name: 'vouchers',
         component: () => import('@/views/VouchersView.vue'),
-        meta: { title: 'Vouchers', capability: 'customers.view', feature: 'vouchers' },
+        meta: {
+          title: 'Vouchers',
+          capability: 'customers.view',
+          // Exchanges alone (electronics) still give store credit, shown on this screen.
+          feature: ['vouchers', 'exchanges'],
+        },
       },
       {
         path: 'customers',

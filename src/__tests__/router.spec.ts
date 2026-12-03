@@ -100,6 +100,18 @@ describe('router guards', () => {
     expect(router.currentRoute.value.name).toBe('forbidden')
   })
 
+  it('opens store credit for businesses with exchanges but no gift vouchers', async () => {
+    signIn('owner', 'active', ['exchanges'])
+    await router.push('/vouchers')
+    expect(router.currentRoute.value.name).toBe('vouchers')
+  })
+
+  it('keeps vouchers from businesses with neither vouchers nor exchanges', async () => {
+    signIn('owner', 'active', ['weighed_goods'])
+    await router.push('/vouchers')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+  })
+
   it('opens the sales list for managers', async () => {
     signIn('manager')
     await router.push('/sales')

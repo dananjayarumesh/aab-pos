@@ -62,11 +62,13 @@ const collapsed = ref(isMobile.value)
 watch(isMobile, (mobile) => (collapsed.value = mobile))
 
 interface NavItem {
-  label: string
+  /** A function when the label depends on the business. */
+  label: string | (() => string)
   name: string
   icon: typeof CubeOutline
   capability?: Capability
-  feature?: FeatureKey
+  /** Given several, any one of them shows the entry. */
+  feature?: FeatureKey | FeatureKey[]
 }
 
 interface NavGroup {
@@ -194,11 +196,12 @@ const nav: (NavItem | NavGroup)[] = [
   },
   { label: 'Customers', name: 'customers', icon: PeopleOutline, capability: 'customers.view' },
   {
-    label: 'Vouchers',
+    // Businesses with exchanges but no gift vouchers only have store credit here.
+    label: () => (auth.hasFeature('vouchers') ? 'Vouchers' : 'Store credit'),
     name: 'vouchers',
     icon: TicketOutline,
     capability: 'customers.view',
-    feature: 'vouchers',
+    feature: ['vouchers', 'exchanges'],
   },
   {
     label: 'Quotations',
@@ -247,7 +250,12 @@ function toOption(item: NavItem): MenuOption {
   return {
     key: item.name,
     icon: renderIcon(item.icon),
-    label: () => h(RouterLink, { to: { name: item.name } }, { default: () => item.label }),
+    label: () =>
+      h(
+        RouterLink,
+        { to: { name: item.name } },
+        { default: () => (typeof item.label === 'function' ? item.label() : item.label) },
+      ),
   }
 }
 

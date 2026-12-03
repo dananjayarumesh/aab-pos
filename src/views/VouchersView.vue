@@ -27,6 +27,8 @@ import { confirmAction, notifyError, notifySuccess } from '@/ui/feedback'
 
 /** Gift vouchers and store credit: find one, see its history, cancel what's left. */
 const auth = useAuthStore()
+/** Exchanges without gift vouchers (electronics): only store credit is listed here. */
+const giftVouchers = computed(() => auth.hasFeature('vouchers'))
 const canVoid = computed(() => auth.can('customers.delete'))
 const search = ref('')
 const q = refDebounced(search, 300)
@@ -114,7 +116,14 @@ const rowProps = (v: Voucher) => ({ style: 'cursor: pointer', onClick: () => sho
 </script>
 
 <template>
-  <PageHeader title="Vouchers" subtitle="Gift vouchers sold and store credit given at the tills." />
+  <PageHeader
+    :title="giftVouchers ? 'Vouchers' : 'Store credit'"
+    :subtitle="
+      giftVouchers
+        ? 'Gift vouchers sold and store credit given at the tills.'
+        : 'Store credit given for returns and exchanges at the tills.'
+    "
+  />
   <NCard>
     <div class="toolbar">
       <NInput
