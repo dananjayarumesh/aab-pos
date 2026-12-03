@@ -141,7 +141,9 @@ async function remove(table: DiningTable): Promise<void> {
   </PageHeader>
 
   <NSkeleton v-if="loading" text :repeat="3" />
-  <NEmpty v-else-if="!tables.length" description="No tables yet. Add tables 1–10 in one go." />
+  <NCard v-else-if="!tables.length">
+    <NEmpty description="No tables yet. Add tables 1–10 in one go." style="padding: 48px 0" />
+  </NCard>
   <NCard
     v-for="[area, list] in areas"
     v-else

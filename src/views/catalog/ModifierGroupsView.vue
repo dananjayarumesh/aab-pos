@@ -168,10 +168,12 @@ async function remove(group: ModifierGroup): Promise<void> {
   </PageHeader>
 
   <NSkeleton v-if="loading" text :repeat="4" />
-  <NEmpty
-    v-else-if="!groups.length"
-    description="No add-ons or options yet. Create a group such as “Size” or “Extras”."
-  />
+  <NCard v-else-if="!groups.length">
+    <NEmpty
+      description="No add-ons or options yet. Create a group such as “Size” or “Extras”."
+      style="padding: 48px 0"
+    />
+  </NCard>
   <div v-else class="grid">
     <NCard v-for="g in groups" :key="g.id" :title="g.name" size="small" data-test="group-card">
       <template #header-extra>
