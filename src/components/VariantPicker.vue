@@ -37,15 +37,17 @@ const options = ref<SelectOption[]>(
 const loading = ref(false)
 const picked = new Map<string, PickedVariant>()
 
-const search = useDebounceFn(async (query: string) => {
-  if (!query.trim()) {
-    return
-  }
+let requestSeq = 0
 
+async function load(query: string): Promise<void> {
+  const seq = ++requestSeq
   loading.value = true
   try {
-    const page = await itemsApi.list({ q: query.trim(), limit: 20 })
-    options.value = page.data.flatMap((item) =>
+    const q = query.trim()
+    const page = await itemsApi.list(q ? { q, limit: 20 } : { limit: 20 })
+    if (seq !== requestSeq) return // a newer search has started
+    const current = options.value.find((o) => o.value === model.value)
+    const found: SelectOption[] = page.data.flatMap((item) =>
       (item.variants ?? []).map((v) => {
         const label = v.name && v.name !== item.name ? `${item.name} — ${v.name}` : item.name
         picked.set(v.id, {
@@ -63,12 +65,27 @@ const search = useDebounceFn(async (query: string) => {
         return { label: `${label} · ${v.sku}`, value: v.id }
       }),
     )
+    // Keep the chosen variant's label even when it isn't in this page of results.
+    options.value =
+      current && !found.some((o) => o.value === current.value) ? [current, ...found] : found
   } catch (e) {
-    notifyError(e)
+    if (seq === requestSeq) notifyError(e)
   } finally {
-    loading.value = false
+    if (seq === requestSeq) loading.value = false
   }
-}, 250)
+}
+
+/** Typing searches; clearing the text goes back to the first items. */
+const search = useDebounceFn(load, 250)
+
+/** Opening the list shows the first items, so it's never an empty "No Data" box. */
+let loadedDefault = false
+function onShow(show: boolean): void {
+  if (show && !loadedDefault) {
+    loadedDefault = true
+    void load('')
+  }
+}
 
 function onUpdate(value: string | null): void {
   model.value = value
@@ -87,6 +104,7 @@ function onUpdate(value: string | null): void {
     remote
     clearable
     @search="search"
+    @update:show="onShow"
     @update:value="onUpdate"
   />
 </template>
