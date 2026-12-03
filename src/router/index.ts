@@ -276,6 +276,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Print labels', capability: 'labels.manage' },
       },
       {
+        path: 'sales',
+        name: 'sales',
+        component: () => import('@/views/sales/SalesView.vue'),
+        meta: { title: 'Sales', capability: 'reports.view' },
+      },
+      {
         path: 'reports/:report?',
         name: 'reports',
         component: () => import('@/views/reports/ReportsView.vue'),
@@ -381,6 +387,14 @@ export const routes: RouteRecordRaw[] = [
       capability: 'quotations.view',
       feature: 'quotations',
     },
+  },
+  {
+    // A copy of a sale's receipt, A4 or 80 mm (?size=receipt), outside the app layout.
+    path: '/sales/:id/print',
+    name: 'sale-print',
+    component: () => import('@/views/sales/SalePrintView.vue'),
+    props: true,
+    meta: { title: 'Receipt', requiresAuth: true, capability: 'reports.view' },
   },
   {
     // Full screen for a kitchen tablet (outside the app layout).

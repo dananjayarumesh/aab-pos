@@ -2,6 +2,8 @@ import { adminApi, api } from './index'
 import type { Query } from './client'
 import type {
   AccountEntry,
+  SaleDetail,
+  SaleSummary,
   AdminTenant,
   Barcode,
   BarcodeType,
@@ -613,4 +615,24 @@ export const anyReportApi = {
     ),
   csv: (name: ReportName, filters: ReportFilters) =>
     api.download(`/reports/${name}`, { query: { ...filters, format: 'csv' } }),
+}
+
+// ---- Sales (owners and managers) ----
+export interface SaleFilters {
+  from?: string | null
+  to?: string | null
+  store_id?: string | null
+  user_id?: string | null
+  payment_method?: string | null
+  order_type?: string | null
+  /** 1 = with a return, 0 = without. */
+  returned?: 0 | 1 | null
+  /** Searches every date. */
+  receipt_no?: number | null
+}
+
+export const salesApi = {
+  list: (query: Query) => api.get<Paginated<SaleSummary>>('/sales', { query }),
+  get: (id: string) => data(api.get<Resource<SaleDetail>>(`/sales/${id}`)),
+  csv: (filters: SaleFilters) => api.download('/sales', { query: { ...filters, format: 'csv' } }),
 }

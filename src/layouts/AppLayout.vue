@@ -214,6 +214,7 @@ const nav: (NavItem | NavGroup)[] = [
     capability: 'repairs.view',
     feature: 'repairs',
   },
+  { label: 'Sales', name: 'sales', icon: CartOutline, capability: 'reports.view' },
   { label: 'Reports', name: 'reports', icon: BarChartOutline, capability: 'reports.view' },
   {
     label: 'Business',

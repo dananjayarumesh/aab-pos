@@ -890,3 +890,137 @@ export interface StockTransfer {
   received_at: string | null
   lines?: StockTransferLine[]
 }
+
+// ---- Sales (back office) ----
+export type SalePaymentMethod = 'cash' | 'card' | 'other' | 'account' | 'advance' | 'voucher'
+export type SaleOrderType = 'dine_in' | 'takeaway' | 'uber_eats' | 'pickme'
+
+interface NamedRef {
+  id: string
+  name: string | null
+}
+
+/** A row of GET /sales. */
+export interface SaleSummary {
+  id: string
+  receipt_no: number
+  completed_at: string
+  store: NamedRef
+  device: NamedRef
+  user: NamedRef
+  customer: { id: string; name: string | null; phone: string | null } | null
+  order_type: SaleOrderType | null
+  line_count: number
+  subtotal_cents: number
+  discount_cents: number
+  service_charge_cents: number | null
+  tax_cents: number
+  total_cents: number
+  rounding_cents: number
+  amount_due_cents: number
+  payments: { method: SalePaymentMethod; amount_cents: number }[]
+  refunded_cents: number
+}
+
+/** The receipt as the till prints it (also used to reprint from the back office). */
+export interface SaleReceipt {
+  business_name: string
+  vat_registration_no: string | null
+  title: string | null
+  store: { name: string; address: string | null; phone: string | null }
+  header: string | null
+  footer: string | null
+  receipt_no: number
+  completed_at: string
+  cashier: string | null
+  order_type: SaleOrderType | null
+  order_name: string | null
+  quotation_number: string | null
+  repair: {
+    number: string
+    device: string
+    serial_number: string | null
+    warranty_days: number | null
+    warranty_until: string | null
+    advance_cents: number | null
+  } | null
+  customer: {
+    name: string
+    phone: string | null
+    address: string | null
+    tax_registration_no: string | null
+  } | null
+  lines: {
+    name: string
+    sku: string
+    quantity: string
+    unit_price_cents: number
+    discount_cents: number
+    line_total_cents: number
+    serials: string[]
+    warranty_months: number | null
+    warranty_until: string | null
+    modifiers: { name: string; price_cents: number }[]
+    note: string | null
+    promotions: { name: string; discount_cents: number }[]
+  }[]
+  subtotal_cents: number
+  discount_cents: number
+  service_charge_cents: number | null
+  service_charge_bps: number | null
+  tax_cents: number
+  total_cents: number
+  rounding_cents: number
+  amount_due_cents: number
+  taxes: {
+    name: string
+    rate_bps: number
+    is_inclusive: boolean
+    tax_cents: number
+    on_service_charge?: boolean
+  }[]
+  account: { balance_cents: number } | null
+  vouchers: { code_end: string; balance_cents: number }[]
+  payments: {
+    method: SalePaymentMethod
+    amount_cents: number
+    tendered_cents: number | null
+    change_cents: number | null
+    reference: string | null
+  }[]
+}
+
+/** GET /sales/{id}. */
+export interface SaleDetail extends Omit<SaleSummary, 'line_count' | 'payments'> {
+  lines: {
+    id: string
+    name: string
+    sku: string
+    quantity: string
+    returned_quantity: string
+    unit_price_cents: number
+    discount_cents: number
+    tax_cents: number
+    line_total_cents: number
+    serials: string[]
+    modifiers: { name: string; price_cents: number }[]
+    note: string | null
+  }[]
+  payments: {
+    method: SalePaymentMethod
+    amount_cents: number
+    tendered_cents: number | null
+    change_cents: number | null
+    reference: string | null
+  }[]
+  returns: {
+    id: string
+    completed_at: string
+    refund_method: 'cash' | 'card' | 'other' | 'account' | 'voucher'
+    refund_cents: number
+    reason: string | null
+    approved_by: string | null
+    lines: { sale_line_id: string; quantity: string; refund_cents: number; restock: boolean }[]
+  }[]
+  receipt: SaleReceipt
+}

@@ -54,6 +54,8 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Size grid** (`size_grid` feature): the item page shows `VariantStockGrid` (stock per size × colour for a store, with a Receive switch that posts one stock receipt); `lib/variantGrid.ts` matches the till's copy.
 
+**Sales** (core, owners and managers like Reports): `SalesView` lists completed sales (filters: business-date range, receipt no. that searches every date, store, cashier, payment method, order type, returned) with a CSV download; a row opens a drawer with lines, returned quantities, payments and returns. `/sales/:id/print` (`SalePrintView`, outside the app layout) prints the API's `receipt` as a COPY on A4 or, with `?size=receipt`, 80 mm paper (the `@page` size is a style tag added for that page only). Labels and helpers in `lib/sales.ts`.
+
 **Purchasing** (core): Purchasing → Suppliers and Purchase orders (`views/purchasing`): draft, mark ordered, receive deliveries in a dialog (quantities, serials, expiry dates), close or cancel, and an A4 print page (`/purchase-orders/:id/print`). Capabilities `purchasing.view`/`purchasing.manage`; receiving also needs `stock.manage`.
 
 **Stocktakes** (core): Stock → Stocktakes (`StocktakesView`, `StocktakeView`): start for a store (optionally one category), scan codes (each scan adds 1; `lib/stocktakes.ts` matches barcode then SKU) or type counts, filter not counted / differences, then complete (optionally zeroing uncounted items) or cancel.

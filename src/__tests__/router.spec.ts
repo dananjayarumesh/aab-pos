@@ -94,6 +94,16 @@ describe('router guards', () => {
     expect(router.currentRoute.value.name).toBe('forbidden')
     await router.push('/reports')
     expect(router.currentRoute.value.name).toBe('forbidden')
+    await router.push('/sales')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+    await router.push('/sales/s1/print')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+  })
+
+  it('opens the sales list for managers', async () => {
+    signIn('manager')
+    await router.push('/sales')
+    expect(router.currentRoute.value.name).toBe('sales')
   })
 
   it('blocks creating items while the account is read-only', async () => {
