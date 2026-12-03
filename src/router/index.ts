@@ -302,7 +302,7 @@ export const routes: RouteRecordRaw[] = [
         path: 'stores',
         name: 'stores',
         component: () => import('@/views/business/StoresView.vue'),
-        meta: { title: 'Stores', capability: 'stores.view' },
+        meta: { title: 'Branches', capability: 'stores.view' },
       },
       {
         path: 'tables',

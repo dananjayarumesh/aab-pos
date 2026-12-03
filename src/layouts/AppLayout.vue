@@ -224,7 +224,7 @@ const nav: (NavItem | NavGroup)[] = [
     key: 'business',
     icon: BusinessOutline,
     children: [
-      { label: 'Stores', name: 'stores', icon: StorefrontOutline, capability: 'stores.view' },
+      { label: 'Branches', name: 'stores', icon: StorefrontOutline, capability: 'stores.view' },
       {
         label: 'Kitchen screen',
         name: 'kitchen',

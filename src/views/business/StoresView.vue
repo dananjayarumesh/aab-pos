@@ -96,7 +96,7 @@ async function save(): Promise<void> {
       await storesApi.create(body)
     }
     showForm.value = false
-    notifySuccess('Store saved')
+    notifySuccess('Branch saved')
     await refresh()
   } catch (e) {
     errors.handle(e)
@@ -108,12 +108,12 @@ async function save(): Promise<void> {
 async function remove(store: Store): Promise<void> {
   const ok = await confirmAction({
     title: `Delete ${store.name}?`,
-    content: 'Only stores without devices, sales or stock history can be deleted.',
+    content: 'Only branches without devices, sales or stock history can be deleted.',
   })
   if (!ok) return
   try {
     await storesApi.remove(store.id)
-    notifySuccess('Store deleted')
+    notifySuccess('Branch deleted')
     await refresh()
   } catch (e) {
     notifyError(e)
@@ -122,7 +122,7 @@ async function remove(store: Store): Promise<void> {
 
 const columns = computed<DataTableColumns<Store>>(() => [
   {
-    title: 'Store',
+    title: 'Branch',
     key: 'name',
     render: (row) =>
       h('div', [
@@ -164,23 +164,23 @@ const columns = computed<DataTableColumns<Store>>(() => [
 
 <template>
   <PageHeader
-    title="Stores"
+    title="Branches"
     :subtitle="
       tenant?.usage
-        ? `${tenant.usage.stores} of ${tenant.max_stores} stores on your plan`
+        ? `${tenant.usage.stores} of ${tenant.max_stores} branches on your plan`
         : undefined
     "
   >
     <template #actions>
       <NButton v-if="canManage" type="primary" :disabled="atLimit" @click="open(null)"
-        >Add store</NButton
+        >Add branch</NButton
       >
     </template>
   </PageHeader>
 
   <NCard>
     <p v-if="atLimit && canManage" class="muted" style="margin-top: 0">
-      You've reached your plan's store limit. Contact support to add more.
+      You've reached your plan's branch limit. Contact support to add more.
     </p>
     <NDataTable
       :columns="columns"
@@ -194,7 +194,7 @@ const columns = computed<DataTableColumns<Store>>(() => [
   <NModal
     v-model:show="showForm"
     preset="card"
-    :title="editing ? `Edit ${editing.name}` : 'Add store'"
+    :title="editing ? `Edit ${editing.name}` : 'Add branch'"
     style="max-width: 620px"
   >
     <FormErrors
