@@ -194,7 +194,7 @@ async function remove(table: DiningTable): Promise<void> {
       <NFormItem label="Area"
         ><NInput v-model:value="form.area" placeholder="e.g. Ground floor, Garden"
       /></NFormItem>
-      <NFormItem label="Seats"
+      <NFormItem :label="editing ? 'Seats' : 'Seats for each table'"
         ><NInputNumber v-model:value="form.seats" :min="1" :max="99" clearable
       /></NFormItem>
       <NFormItem v-if="editing" label="In use"
