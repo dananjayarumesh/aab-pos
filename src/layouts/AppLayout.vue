@@ -48,6 +48,8 @@ import {
   TicketOutline,
 } from '@vicons/ionicons5'
 import TenantStatusBanner from '@/components/TenantStatusBanner.vue'
+import logoUrl from '@/assets/mytillo-white.svg'
+import iconUrl from '@/assets/mytillo-icon-white.svg'
 import { useAuthStore } from '@/stores/auth'
 import type { FeatureKey } from '@/api/types'
 import type { Capability } from '@/lib/permissions'
@@ -329,9 +331,9 @@ watch(
       @collapse="collapsed = true"
       @expand="collapsed = false"
     >
-      <RouterLink :to="{ name: 'dashboard' }" class="brand">
-        <NIcon :component="StorefrontOutline" size="26" />
-        <span v-if="!collapsed" class="brand__name">AAB POS</span>
+      <RouterLink :to="{ name: 'dashboard' }" class="brand" aria-label="mytillo home">
+        <img v-if="collapsed" :src="iconUrl" alt="" class="brand__icon" />
+        <img v-else :src="logoUrl" alt="mytillo" class="brand__logo" />
       </RouterLink>
       <NMenu
         inverted
@@ -378,10 +380,11 @@ watch(
   text-decoration: none;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-.brand__name {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+.brand__logo {
+  height: 34px;
+}
+.brand__icon {
+  height: 30px;
 }
 .topbar {
   display: flex;

@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
-import { NIcon } from 'naive-ui'
-import { StorefrontOutline } from '@vicons/ionicons5'
+import logoUrl from '@/assets/mytillo-white.svg'
 </script>
 
 <template>
   <div class="auth">
     <div class="auth__panel">
       <div class="auth__brand">
-        <NIcon :component="StorefrontOutline" size="30" color="#2563eb" />
-        <span>AAB POS</span>
+        <img :src="logoUrl" alt="mytillo" class="auth__logo" />
       </div>
       <RouterView />
     </div>
@@ -33,13 +31,9 @@ import { StorefrontOutline } from '@vicons/ionicons5'
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   margin-bottom: 20px;
-  color: #fff;
-  font-size: 24px;
-  font-weight: 700;
 }
-.auth__brand :deep(.n-icon) {
-  color: #93c5fd !important;
+.auth__logo {
+  height: 60px;
 }
 </style>

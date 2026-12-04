@@ -534,7 +534,7 @@ export function createAppRouter(history: RouterHistory): Router {
     } else {
       pageLoading.finish()
     }
-    document.title = to.meta.title ? `${to.meta.title} · AAB POS` : 'AAB POS'
+    document.title = to.meta.title ? `${to.meta.title} · mytillo` : 'mytillo'
   })
 
   router.onError(() => pageLoading.error())
