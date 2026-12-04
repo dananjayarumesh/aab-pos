@@ -121,7 +121,8 @@ async function save(): Promise<void> {
     role: form.role,
     connection: form.connection,
     language: form.language,
-    address: form.connection === 'network' ? form.address.trim() || null : null,
+    // USB: the printer's Windows name (empty = use the Name above). Network: host:port.
+    address: form.address.trim() || null,
     paper_width_mm: form.paper_width_mm,
     opens_drawer: form.role === 'receipt' && form.opens_drawer,
     station: form.role === 'kitchen' ? form.station.trim() || null : null,
@@ -183,7 +184,10 @@ const columns = computed<DataTableColumns<Printer>>(() => [
   {
     title: 'Connection',
     key: 'connection',
-    render: (row) => (row.connection === 'usb' ? 'USB' : `Network · ${row.address ?? ''}`),
+    render: (row) =>
+      row.connection === 'usb'
+        ? `USB · ${row.address || row.name}`
+        : `Network · ${row.address ?? ''}`,
   },
   { title: 'Language', key: 'language', render: (row) => row.language.toUpperCase() },
   {
@@ -293,6 +297,7 @@ const columns = computed<DataTableColumns<Printer>>(() => [
           <NFormItem label="Connection">
             <NSelect
               v-model:value="form.connection"
+              @update:value="form.address = ''"
               :options="[
                 { label: 'USB', value: 'usb' },
                 { label: 'Network (IP)', value: 'network' },
@@ -322,6 +327,21 @@ const columns = computed<DataTableColumns<Printer>>(() => [
             :validation-status="errors.status('address')"
           >
             <NInput v-model:value="form.address" />
+          </NFormItem>
+        </NGi>
+        <NGi v-else>
+          <NFormItem
+            label="Windows printer name"
+            :feedback="
+              errors.feedback('address') ??
+              'Exactly as shown in Windows. Leave empty to use the Name.'
+            "
+            :validation-status="errors.status('address')"
+          >
+            <NInput
+              v-model:value="form.address"
+              :placeholder="form.name.trim() || 'e.g. EPSON TM-T82 Receipt'"
+            />
           </NFormItem>
         </NGi>
         <NGi>
