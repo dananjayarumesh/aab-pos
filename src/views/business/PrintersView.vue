@@ -61,6 +61,7 @@ const form = reactive({
   language: 'escpos' as Printer['language'],
   address: '',
   paper_width_mm: 80 as number | null,
+  dpi: 203,
   opens_drawer: false,
   station: '',
 })
@@ -105,6 +106,7 @@ function open(printer: Printer | null): void {
   form.language = printer?.language ?? 'escpos'
   form.address = printer?.address ?? ''
   form.paper_width_mm = printer?.paper_width_mm ?? 80
+  form.dpi = printer?.dpi ?? 203
   form.opens_drawer = printer?.opens_drawer ?? false
   form.station = printer?.station ?? ''
   errors.clear()
@@ -124,6 +126,7 @@ async function save(): Promise<void> {
     // USB: the printer's Windows name (empty = use the Name above). Network: host:port.
     address: form.address.trim() || null,
     paper_width_mm: form.paper_width_mm,
+    dpi: form.dpi,
     opens_drawer: form.role === 'receipt' && form.opens_drawer,
     station: form.role === 'kitchen' ? form.station.trim() || null : null,
   }
@@ -193,7 +196,13 @@ const columns = computed<DataTableColumns<Printer>>(() => [
   {
     title: 'Paper',
     key: 'paper_width_mm',
-    render: (row) => (row.paper_width_mm ? `${row.paper_width_mm} mm` : '—'),
+    render: (row) =>
+      [
+        row.paper_width_mm ? `${row.paper_width_mm} mm` : '',
+        row.role === 'label' ? `${row.dpi} dpi` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ') || '—',
   },
   ...(canManage.value
     ? [
@@ -358,6 +367,20 @@ const columns = computed<DataTableColumns<Printer>>(() => [
               style="width: 100%"
               ><template #suffix>mm</template></NInputNumber
             >
+          </NFormItem>
+        </NGi>
+        <NGi v-if="form.role === 'label'">
+          <NFormItem
+            label="Print resolution"
+            feedback="On the printer's sticker or spec sheet. Most are 203 dpi."
+          >
+            <NSelect
+              v-model:value="form.dpi"
+              :options="[
+                { label: '203 dpi (8 dots/mm)', value: 203 },
+                { label: '300 dpi (12 dots/mm)', value: 300 },
+              ]"
+            />
           </NFormItem>
         </NGi>
         <NGi v-if="form.role === 'receipt'"

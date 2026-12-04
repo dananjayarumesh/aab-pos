@@ -355,6 +355,8 @@ export interface Printer {
   language: 'escpos' | 'tspl' | 'zpl'
   address: string | null
   paper_width_mm: number | null
+  /** Print head resolution (label printers place text and barcodes in dots). */
+  dpi: number
   opens_drawer: boolean
 }
 

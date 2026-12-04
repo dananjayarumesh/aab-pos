@@ -81,7 +81,7 @@ async function print(): Promise<void> {
 <template>
   <PageHeader
     title="Print labels"
-    subtitle="Make a PDF of price labels to print on a label printer at 100% scale."
+    subtitle="Make a PDF of price labels to print on a label printer at 100% scale. Tills with a TSPL or ZPL label printer print labels directly (Menu → Print labels)."
   />
 
   <NAlert v-if="loaded && !templates.length" type="info" style="margin-bottom: 16px">
