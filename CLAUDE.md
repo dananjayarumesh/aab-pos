@@ -56,6 +56,8 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Sales** (core, owners and managers like Reports): `SalesView` lists completed sales (filters: business-date range, receipt no. that searches every date, store, cashier, payment method, order type, returned) with a CSV download; a row opens a drawer with lines, returned quantities, payments and returns. `/sales/:id/print` (`SalePrintView`, outside the app layout) prints the API's `receipt` as a COPY on A4 or, with `?size=receipt`, 80 mm paper (the `@page` size is a style tag added for that page only). Labels and helpers in `lib/sales.ts`.
 
+**Keep in step with the till:** the till has a copy of `SalePrintView`'s A4 layout for ordinary (inkjet/laser) printers: `receiptPage()` in `../pos-terminal/src/shared/pages.ts`, as an HTML string on A5. Any change to what the receipt page shows or how (fields, order, labels, styles) must be made there too, and the reverse. Printers with `connection: system` are those ordinary printers (`PrintersView` offers them for receipts and kitchen tickets; no language, paper width or drawer).
+
 **Purchasing** (core): Purchasing → Suppliers and Purchase orders (`views/purchasing`): draft, mark ordered, receive deliveries in a dialog (quantities, serials, expiry dates), close or cancel, and an A4 print page (`/purchase-orders/:id/print`). Capabilities `purchasing.view`/`purchasing.manage`; receiving also needs `stock.manage`.
 
 **Stocktakes** (core): Stock → Stocktakes (`StocktakesView`, `StocktakeView`): start for a store (optionally one category), scan codes (each scan adds 1; `lib/stocktakes.ts` matches barcode then SKU) or type counts, filter not counted / differences, then complete (optionally zeroing uncounted items) or cancel.

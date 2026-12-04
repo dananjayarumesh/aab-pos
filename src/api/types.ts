@@ -351,7 +351,8 @@ export interface Printer {
   role: PrinterRole
   /** Kitchen printers: the station they print (null = Kitchen). */
   station?: string | null
-  connection: 'usb' | 'network'
+  /** system: an ordinary (inkjet/laser) printer; the till prints A5 pages through Windows. */
+  connection: 'usb' | 'network' | 'system'
   language: 'escpos' | 'tspl' | 'zpl'
   address: string | null
   paper_width_mm: number | null

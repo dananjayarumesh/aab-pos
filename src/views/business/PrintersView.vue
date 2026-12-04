@@ -85,6 +85,15 @@ watch(
     } else if (form.language === 'escpos') {
       form.language = 'tspl'
     }
+    // Labels print on ordinary printers as a PDF from Print labels, not from the till.
+    if (role === 'label' && form.connection === 'system') form.connection = 'usb'
+  },
+)
+// Ordinary printers print A5 pages; the paper width is the API's (148 mm).
+watch(
+  () => form.connection,
+  (connection, previous) => {
+    if (previous === 'system' && connection !== 'system') form.paper_width_mm = 80
   },
 )
 watch(
@@ -127,7 +136,7 @@ async function save(): Promise<void> {
     address: form.address.trim() || null,
     paper_width_mm: form.paper_width_mm,
     dpi: form.dpi,
-    opens_drawer: form.role === 'receipt' && form.opens_drawer,
+    opens_drawer: form.role === 'receipt' && form.connection !== 'system' && form.opens_drawer,
     station: form.role === 'kitchen' ? form.station.trim() || null : null,
   }
   try {
@@ -190,17 +199,24 @@ const columns = computed<DataTableColumns<Printer>>(() => [
     render: (row) =>
       row.connection === 'usb'
         ? `USB · ${row.address || row.name}`
-        : `Network · ${row.address ?? ''}`,
+        : row.connection === 'system'
+          ? `Ordinary printer · ${row.address || row.name}`
+          : `Network · ${row.address ?? ''}`,
   },
-  { title: 'Language', key: 'language', render: (row) => row.language.toUpperCase() },
+  {
+    title: 'Language',
+    key: 'language',
+    render: (row) => (row.connection === 'system' ? '—' : row.language.toUpperCase()),
+  },
   {
     title: 'Paper',
     key: 'paper_width_mm',
     render: (row) =>
-      [
-        row.paper_width_mm ? `${row.paper_width_mm} mm` : '',
-        row.role === 'label' ? `${row.dpi} dpi` : '',
-      ]
+      (row.connection === 'system' ? ['A5 pages'] : [])
+        .concat([
+          row.connection !== 'system' && row.paper_width_mm ? `${row.paper_width_mm} mm` : '',
+          row.role === 'label' ? `${row.dpi} dpi` : '',
+        ])
         .filter(Boolean)
         .join(' · ') || '—',
   },
@@ -310,11 +326,22 @@ const columns = computed<DataTableColumns<Printer>>(() => [
               :options="[
                 { label: 'USB', value: 'usb' },
                 { label: 'Network (IP)', value: 'network' },
+                ...(form.role === 'label'
+                  ? []
+                  : [{ label: 'Ordinary printer (inkjet / laser)', value: 'system' }]),
               ]"
             />
           </NFormItem>
         </NGi>
-        <NGi>
+        <NGi v-if="form.connection === 'system'" data-test="system-printer-note">
+          <NFormItem label="Paper">
+            <span class="muted"
+              >The till prints A5 pages (half an A4 sheet) through Windows. Load A5 paper. No cash
+              drawer.</span
+            >
+          </NFormItem>
+        </NGi>
+        <NGi v-if="form.connection !== 'system'">
           <NFormItem label="Printer language">
             <NSelect
               v-model:value="form.language"
@@ -353,7 +380,7 @@ const columns = computed<DataTableColumns<Printer>>(() => [
             />
           </NFormItem>
         </NGi>
-        <NGi>
+        <NGi v-if="form.connection !== 'system'">
           <NFormItem
             label="Paper width"
             :feedback="errors.feedback('paper_width_mm')"
@@ -383,7 +410,7 @@ const columns = computed<DataTableColumns<Printer>>(() => [
             />
           </NFormItem>
         </NGi>
-        <NGi v-if="form.role === 'receipt'"
+        <NGi v-if="form.role === 'receipt' && form.connection !== 'system'"
           ><NFormItem label="Opens the cash drawer"
             ><NSwitch v-model:value="form.opens_drawer" /></NFormItem
         ></NGi>
