@@ -13,7 +13,7 @@ import { useAuthStore } from '@/stores/auth'
 const auth = useAuthStore()
 const router = useRouter()
 
-const KEY = 'aab_pos.kitchen'
+const KEY = 'mytillo.kitchen'
 const saved =
   safeStorage.get<{ store?: string; station?: string | null; sound?: boolean }>(KEY) ?? {}
 const storeId = ref<string | null>(saved.store ?? auth.stores[0]?.id ?? null)

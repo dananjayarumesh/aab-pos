@@ -5,7 +5,7 @@ import type { FeatureKey, LoginSuccess, Store, Tenant, TenantChoice, User } from
 import { can as canDo, type Capability } from '@/lib/permissions'
 import { safeStorage } from '@/lib/storage'
 
-const STORAGE_KEY = 'aab_pos.bo_session'
+const STORAGE_KEY = 'mytillo.bo_session'
 
 interface StoredSession {
   token: string

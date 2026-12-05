@@ -1,10 +1,10 @@
-name: aab-pos-ui
+name: mytillo-pos-backoffice
 
 services:
-  aab-pos-ui:
-    image: aab-pos-ui-dev
+  mytillo-pos-backoffice:
+    image: mytillo-pos-backoffice-dev
     build: .
-    container_name: aab_pos_ui
+    container_name: mytillo_pos_backoffice
     working_dir: /work
     # VS Code (devcontainer.json) overrides this to keep the container idle;
     # `make start` uses it to run the Vite dev server.

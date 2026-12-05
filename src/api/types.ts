@@ -1,4 +1,4 @@
-/** Shapes returned by the AAB POS API (v1). Money is integer cents; quantities are 3-decimal strings. */
+/** Shapes returned by the mytillo API (v1). Money is integer cents; quantities are 3-decimal strings. */
 
 export type Role = 'owner' | 'manager' | 'cashier'
 export type TenantStatus = 'trial' | 'active' | 'expired' | 'suspended'

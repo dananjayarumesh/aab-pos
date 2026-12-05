@@ -1,12 +1,12 @@
-# AAB POS Back Office
+# mytillo Back Office
 
-The back-office web app for [AAB POS](../mytillo-pos-api): owners and managers manage the catalog, pricing and customers, and see the dashboard. Platform operators use the admin area at `/admin`.
+The back-office web app for [mytillo](../mytillo-pos-api): owners and managers manage the catalog, pricing and customers, and see the dashboard. Platform operators use the admin area at `/admin`.
 
 Vue 3 + TypeScript, Vite, Pinia, Vue Router, [Naive UI](https://www.naiveui.com/) (MIT), Chart.js.
 
 ## Local development (Docker)
 
-Requires Docker. The app talks to the AAB POS API (`../mytillo-pos-api`, http://localhost:8092/v1 by default; see `.env.example`).
+Requires Docker. The app talks to the mytillo API (`../mytillo-pos-api`, http://localhost:8092/v1 by default; see `.env.example`).
 
 ```bash
 cp .env.example .env
@@ -32,8 +32,8 @@ Port 5173 is fixed (`strictPort`): the API allows this origin for CORS and uses 
 To run one test file or one test by name:
 
 ```bash
-docker compose -f .devcontainer/docker-compose.yml exec aab-pos-ui npx vitest run src/__tests__/router.spec.ts
-docker compose -f .devcontainer/docker-compose.yml exec aab-pos-ui npx vitest run -t "blocks pages the role cannot use"
+docker compose -f .devcontainer/docker-compose.yml exec mytillo-pos-backoffice npx vitest run src/__tests__/router.spec.ts
+docker compose -f .devcontainer/docker-compose.yml exec mytillo-pos-backoffice npx vitest run -t "blocks pages the role cannot use"
 ```
 
 ## Screens

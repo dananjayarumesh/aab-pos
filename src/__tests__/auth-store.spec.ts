@@ -40,7 +40,7 @@ describe('auth store', () => {
     expect(auth.loaded).toBe(true)
     expect(auth.stores).toHaveLength(1)
     expect(auth.can('tenant.manage')).toBe(true)
-    expect(JSON.parse(localStorage.getItem('aab_pos.bo_session') ?? '{}').token).toBe('tok-1')
+    expect(JSON.parse(localStorage.getItem('mytillo.bo_session') ?? '{}').token).toBe('tok-1')
     expect((calls[1]?.init.headers ?? {}) as Record<string, string>).toMatchObject({
       Authorization: 'Bearer tok-1',
     })
@@ -94,7 +94,7 @@ describe('auth store', () => {
 
   it('treats an expired token as signed out', () => {
     localStorage.setItem(
-      'aab_pos.bo_session',
+      'mytillo.bo_session',
       JSON.stringify({ token: 'old', expiresAt: '2020-01-01T00:00:00Z' }),
     )
     setActivePinia(createPinia())
@@ -123,7 +123,7 @@ describe('auth store', () => {
     await auth.logout()
 
     expect(auth.isAuthenticated).toBe(false)
-    expect(localStorage.getItem('aab_pos.bo_session')).toBeNull()
+    expect(localStorage.getItem('mytillo.bo_session')).toBeNull()
   })
 
   it('reports read-only status for expired tenants', async () => {

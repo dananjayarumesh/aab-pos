@@ -17,7 +17,7 @@ async function logout(): Promise<void> {
     <NResult
       status="warning"
       title="This account is suspended"
-      :description="`${auth.tenant?.name ?? 'This business'} can't use AAB POS right now. Please contact support to restore access.`"
+      :description="`${auth.tenant?.name ?? 'This business'} can't use mytillo right now. Please contact support to restore access.`"
     >
       <template #footer><NButton @click="logout">Sign out</NButton></template>
     </NResult>

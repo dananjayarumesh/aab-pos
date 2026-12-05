@@ -1,9 +1,9 @@
 // See https://aka.ms/vscode-remote/devcontainer.json for format details.
 {
-  "name": "aab-pos-ui",
+  "name": "mytillo-pos-backoffice",
   "dockerComposeFile": ["docker-compose.yml"],
   // Must match the service name in docker-compose.yml.
-  "service": "aab-pos-ui",
+  "service": "mytillo-pos-backoffice",
   "workspaceFolder": "/work",
   "overrideCommand": true,
   "postCreateCommand": "npm install",

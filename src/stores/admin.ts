@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { adminTenantsApi } from '@/api/endpoints'
 import { safeStorage } from '@/lib/storage'
 
-const STORAGE_KEY = 'aab_pos.admin_session'
+const STORAGE_KEY = 'mytillo.admin_session'
 
 interface StoredAdminSession {
   token: string

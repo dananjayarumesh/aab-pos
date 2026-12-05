@@ -1,5 +1,5 @@
 /**
- * Thin fetch wrapper for the AAB POS API (see ../mytillo-pos-api README).
+ * Thin fetch wrapper for the mytillo API (see ../mytillo-pos-api README).
  *
  * - Errors come back as `{ error: { code, message, fields } }` and are thrown as ApiError.
  * - Writes carry an Idempotency-Key, so retrying a timed-out request can't apply it twice.

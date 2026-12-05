@@ -10,7 +10,7 @@ import { jsonResponse, mockApi, tenant, user } from './helpers'
 const future = () => new Date(Date.now() + 3_600_000).toISOString()
 
 function signIn(role: string, status = 'active', features: string[] = ['weighed_goods']): void {
-  localStorage.setItem('aab_pos.bo_session', JSON.stringify({ token: 'tok', expiresAt: future() }))
+  localStorage.setItem('mytillo.bo_session', JSON.stringify({ token: 'tok', expiresAt: future() }))
   setActivePinia(createPinia())
   const auth = useAuthStore()
   configureSession('bo', { getToken: () => auth.token, onUnauthorized: () => auth.clear() })
@@ -138,7 +138,7 @@ describe('router guards', () => {
     expect(router.currentRoute.value.name).toBe('admin-login')
 
     localStorage.setItem(
-      'aab_pos.admin_session',
+      'mytillo.admin_session',
       JSON.stringify({ token: 'a', expiresAt: future(), email: 'ops@x.lk' }),
     )
     setActivePinia(createPinia())

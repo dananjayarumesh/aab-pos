@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Back-office web app for AAB POS (tenant owners/managers, plus a super-admin area at `/admin`). Vue 3 + TypeScript, Vite, Pinia, Vue Router, Naive UI, Chart.js. It talks to the API in `../mytillo-pos-api`; that repo's `docs/DECISIONS.md` and `docs/openapi.json` are the contract.
+Back-office web app for mytillo (tenant owners/managers, plus a super-admin area at `/admin`). Vue 3 + TypeScript, Vite, Pinia, Vue Router, Naive UI, Chart.js. It talks to the API in `../mytillo-pos-api`; that repo's `docs/DECISIONS.md` and `docs/openapi.json` are the contract.
 
 ## Commands
 
@@ -20,8 +20,8 @@ make bash             # shell in the container
 Single test file or test name:
 
 ```bash
-docker compose -f .devcontainer/docker-compose.yml exec aab-pos-ui npx vitest run src/__tests__/router.spec.ts
-docker compose -f .devcontainer/docker-compose.yml exec aab-pos-ui npx vitest run -t "blocks pages the role cannot use"
+docker compose -f .devcontainer/docker-compose.yml exec mytillo-pos-backoffice npx vitest run src/__tests__/router.spec.ts
+docker compose -f .devcontainer/docker-compose.yml exec mytillo-pos-backoffice npx vitest run -t "blocks pages the role cannot use"
 ```
 
 The API must be running (`cd ../mytillo-pos-api && make start`) for the app to work; unit tests mock it.

@@ -1,6 +1,6 @@
 COMPOSE=docker compose -f ./.devcontainer/docker-compose.yml
-EXEC=${COMPOSE} exec aab-pos-ui
-IMAGE=aab-pos-ui
+EXEC=${COMPOSE} exec mytillo-pos-backoffice
+IMAGE=mytillo-pos-backoffice
 API_URL ?= http://localhost:8092/v1
 
 .PHONY: start stop down restart rebuild logs bash install test lint type-check format build image preview
