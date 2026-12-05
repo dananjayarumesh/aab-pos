@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Back-office web app for AAB POS (tenant owners/managers, plus a super-admin area at `/admin`). Vue 3 + TypeScript, Vite, Pinia, Vue Router, Naive UI, Chart.js. It talks to the API in `../aab-pos-api`; that repo's `docs/DECISIONS.md` and `docs/openapi.json` are the contract.
+Back-office web app for AAB POS (tenant owners/managers, plus a super-admin area at `/admin`). Vue 3 + TypeScript, Vite, Pinia, Vue Router, Naive UI, Chart.js. It talks to the API in `../mytillo-pos-api`; that repo's `docs/DECISIONS.md` and `docs/openapi.json` are the contract.
 
 ## Commands
 
@@ -24,7 +24,7 @@ docker compose -f .devcontainer/docker-compose.yml exec aab-pos-ui npx vitest ru
 docker compose -f .devcontainer/docker-compose.yml exec aab-pos-ui npx vitest run -t "blocks pages the role cannot use"
 ```
 
-The API must be running (`cd ../aab-pos-api && make start`) for the app to work; unit tests mock it.
+The API must be running (`cd ../mytillo-pos-api && make start`) for the app to work; unit tests mock it.
 
 ## Architecture
 
@@ -40,13 +40,13 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Screens:** lists use `composables/useCursorList` (cursor pagination, reloads when the query changes, ignores stale responses). Forms use `composables/useFormErrors`: 422 field errors stay on the form (`feedback()`/`status()` for inline fields, `unmatched()` for the rest via `FormErrors.vue`), other errors become toasts. Money is integer cents (`MoneyInput` edits rupees), quantities are 3-decimal strings, dates are shown in Asia/Colombo (`lib/dates.ts`, `todayInColombo()` for report ranges).
 
-**Quotations** (`quotations` feature): list, editor and an A4 print page (`/quotations/:id/print`, outside the app layout, prints itself; `?noprint=1` skips the dialog). The editor previews totals with `src/lib/totals.ts`, a copy of the API's calculator pinned by `fixtures/totals.json` (copied from `../aab-pos-api/fixtures/`; update both when the rules change).
+**Quotations** (`quotations` feature): list, editor and an A4 print page (`/quotations/:id/print`, outside the app layout, prints itself; `?noprint=1` skips the dialog). The editor previews totals with `src/lib/totals.ts`, a copy of the API's calculator pinned by `fixtures/totals.json` (copied from `../mytillo-pos-api/fixtures/`; update both when the rules change).
 
 **Repairs** (`repairs` feature): list, job screen (`RepairEditView`: book-in form, then status with history, parts and labour at agreed prices, bill and advances) and an A4 job card (`/repairs/:id/print`). Every role can book in and update jobs; advances and collection happen at a till.
 
 **Restaurants** (`restaurant` type): `modifiers` gives the Add-ons screen (`ModifierGroupsView`, groups with min/max and priced options) and the item editor's group list; `dine_in` gives the service charge settings and the order-type report. `src/lib/totals.ts` includes the service charge (totals rule 9). `dine_in` also adds Business → Tables (`TablesView`, quick add "1-10"), a kitchen station per category, and the `kitchen` printer role with a station. The kitchen display is `/kitchen` (`KitchenView`, full screen, outside the app layout): polls `/kitchen-tickets` every 4 s, beeps on new tickets, shows a red NOT PAID banner on tickets with `unpaid` (takeaway/delivery still open), remembers store/station/sound per device. `settings.kitchen_mode` (printers, screen, both) decides whether tills print tickets.
 
-**Promotions** (`promotions` feature): Pricing → Promotions (`PromotionsView`): % off, multi-buy or buy X get Y on items and categories, with dates, weekdays, stores and an on/off switch; the report has a Promotions tab. Tills apply them (the API's engine; see `../aab-pos-api/fixtures/PROMOTIONS.md`).
+**Promotions** (`promotions` feature): Pricing → Promotions (`PromotionsView`): % off, multi-buy or buy X get Y on items and categories, with dates, weekdays, stores and an on/off switch; the report has a Promotions tab. Tills apply them (the API's engine; see `../mytillo-pos-api/fixtures/PROMOTIONS.md`).
 
 **Expiry dates** (`batches` feature): the item editor's "Expiry dates" switch; stock entry asks for the expiry date (and optional batch no.) of stock coming in, and offers a batch to take stock out of; Stock → Expiring (`ExpiringView`) lists batches by expiry with a write-off button, and the report has an Expiring tab.
 
@@ -56,7 +56,7 @@ The API must be running (`cd ../aab-pos-api && make start`) for the app to work;
 
 **Sales** (core, owners and managers like Reports): `SalesView` lists completed sales (filters: business-date range, receipt no. that searches every date, store, cashier, payment method, order type, returned) with a CSV download; a row opens a drawer with lines, returned quantities, payments and returns. `/sales/:id/print` (`SalePrintView`, outside the app layout) prints the API's `receipt` as a COPY on A4 or, with `?size=receipt`, 80 mm paper (the `@page` size is a style tag added for that page only). Labels and helpers in `lib/sales.ts`.
 
-**Keep in step with the till:** the till has a copy of `SalePrintView`'s A4 layout for ordinary (inkjet/laser) printers: `receiptPage()` in `../pos-terminal/src/shared/pages.ts`, as an HTML string on A5. Any change to what the receipt page shows or how (fields, order, labels, styles) must be made there too, and the reverse. Printers with `connection: system` are those ordinary printers (`PrintersView` offers them for receipts and kitchen tickets; no language, paper width or drawer).
+**Keep in step with the till:** the till has a copy of `SalePrintView`'s A4 layout for ordinary (inkjet/laser) printers: `receiptPage()` in `../mytillo-pos-terminal/src/shared/pages.ts`, as an HTML string on A5. Any change to what the receipt page shows or how (fields, order, labels, styles) must be made there too, and the reverse. Printers with `connection: system` are those ordinary printers (`PrintersView` offers them for receipts and kitchen tickets; no language, paper width or drawer).
 
 **Purchasing** (core): Purchasing → Suppliers and Purchase orders (`views/purchasing`): draft, mark ordered, receive deliveries in a dialog (quantities, serials, expiry dates), close or cancel, and an A4 print page (`/purchase-orders/:id/print`). Capabilities `purchasing.view`/`purchasing.manage`; receiving also needs `stock.manage`.
 

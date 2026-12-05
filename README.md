@@ -1,12 +1,12 @@
 # AAB POS Back Office
 
-The back-office web app for [AAB POS](../aab-pos-api): owners and managers manage the catalog, pricing and customers, and see the dashboard. Platform operators use the admin area at `/admin`.
+The back-office web app for [AAB POS](../mytillo-pos-api): owners and managers manage the catalog, pricing and customers, and see the dashboard. Platform operators use the admin area at `/admin`.
 
 Vue 3 + TypeScript, Vite, Pinia, Vue Router, [Naive UI](https://www.naiveui.com/) (MIT), Chart.js.
 
 ## Local development (Docker)
 
-Requires Docker. The app talks to the AAB POS API (`../aab-pos-api`, http://localhost:8092/v1 by default; see `.env.example`).
+Requires Docker. The app talks to the AAB POS API (`../mytillo-pos-api`, http://localhost:8092/v1 by default; see `.env.example`).
 
 ```bash
 cp .env.example .env
